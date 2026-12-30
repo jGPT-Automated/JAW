@@ -20,6 +20,7 @@ Owner-supplied palette in `src/index.css` (linen, graphite, lime pulse, Switzer)
 | Roadmap `/roadmap` | cult-ui `kanban-board` composed like its demo (columns + drag), tags retinted to theme tokens | Filled from LocalCheck's 40 tracked requests (`public/localcheck/data/decisions.json`). |
 | GitHub `/github/:account` | shadcn `sidebar` sub-menu (sidebar-07), `avatar`, `item`, `sheet`; Kokonut `topo-background` (header), `activity-terrain` (contributions), `ai-diff-review` (pull request files) | Terrain recoloured graphite → lime. Review calls are saved for agents. |
 | Resources `/resources` | shadcn `tabs`, `item`, `input-group`, `dialog`, `field`; Kokonut `lightbox-grid` (designs), `marking-menu` (the add pad) | Components are grouped by one shared set of categories across every library. Skills are readable text, fetchable at `/skills/<name>.md`. |
+| Designs `/designs` (public) | shadcn `tabs` (one per project), `item` rows, `badge`; Kokonut `lightbox-grid` for the screenshots; `CopyField` for the agent index | No sign-in. Data is the static `public/design-files/index.json`; each design has `preview.jpg` and `source.html` (or `README.md`) beside it. Add a design by adding its folder and an index entry in a pull request. |
 | Protocol, Manifesto | Existing pages | Unchanged in this pass. |
 
 ## States

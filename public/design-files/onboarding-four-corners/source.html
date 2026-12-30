@@ -1,0 +1,717 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>LocalCheck Onboarding: Four Corners</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: research board up top, then one live phone beside per-screen notes (which reference app each screen borrows from), then voice rules and the comment checklist.
+   Deliberately dark-only: LocalCheck's own canvas (constants/colors.ts). */
+:root{
+  color-scheme:dark;
+  --bg:#0D0D10; --surface:#17171C; --surface-hi:#1F1F25; --tile:#24242C; --sheet:#121216;
+  --border:#27272D; --hair:rgba(242,242,246,.075); --hair-chrome:rgba(242,242,246,.16);
+  --text:#F2F2F6; --text-2:#9C9CA6; --muted:#8A8A96; --ink-soft:#D1D1D9; --dim:#34343E;
+  --accent:#FC4C02; --accent-dim:rgba(252,76,2,.12); --accent-border:rgba(252,76,2,.42); --live-ink:#FF7B4B;
+  --win:#00E87A; --win-dim:rgba(0,232,122,.14);
+  --bball:#D8B58D; --bball-deep:#8A5A2B; --pickle:#9CCFBE; --pickle-deep:#2E6E5E;
+  --display:"Oswald","Arial Narrow",Impact,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 80px}
+h1,h2,h3{font-family:var(--display);font-weight:600;text-transform:uppercase;margin:0;text-wrap:balance;letter-spacing:.005em}
+p{margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.eyebrow{font:600 11px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.lede{color:var(--text-2);max-width:68ch}
+.hint{font-size:12px;color:var(--muted)}
+a{color:var(--ink-soft)}
+
+/* header */
+.top{display:grid;gap:22px;margin-bottom:56px}
+.brandrow{display:flex;align-items:center;gap:12px}
+.brandrow svg{width:30px;height:auto}
+.brandrow span{font:600 12px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--text-2)}
+.top h1{font-size:clamp(40px,7vw,76px);line-height:.95;font-weight:700}
+.top h1 em{font-style:normal;color:var(--accent)}
+
+/* research board */
+.board{display:grid;gap:18px;margin-bottom:64px}
+.refs{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.ref{border:1px solid var(--border);border-radius:16px;background:var(--surface);padding:18px;display:grid;gap:10px;align-content:start;min-width:0}
+.ref h3{font-size:20px}
+.ref .what{font-size:13.5px;color:var(--ink-soft)}
+.ref blockquote{margin:0;padding:10px 12px;border-radius:9px;background:var(--tile);font-size:13px;color:var(--text);line-height:1.4}
+.ref blockquote small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.ref .take{font-size:12.5px;color:var(--live-ink);font-weight:600}
+.ref .src{font-size:11.5px;color:var(--muted)}
+
+/* stage */
+.sectionHead{display:grid;gap:8px;margin-bottom:6px}
+.sectionHead h2{font-size:clamp(30px,4vw,44px);line-height:1}
+.stage{display:grid;grid-template-columns:auto minmax(0,1fr);gap:44px;align-items:start;padding-top:24px}
+@media (max-width:880px){.stage{grid-template-columns:minmax(0,1fr);justify-items:center;gap:28px}}
+.phoneCol{display:grid;gap:14px;justify-items:center;position:sticky;top:16px}
+@media (max-width:880px){.phoneCol{position:static}}
+.phone{width:340px;height:720px;border-radius:46px;background:#000;padding:10px;box-shadow:0 0 0 1px #2a2a31,0 30px 80px rgba(0,0,0,.6);flex-shrink:0}
+@media (max-width:380px){.phone{transform:scale(.9);transform-origin:top center;margin-bottom:-72px}}
+.screen{width:100%;height:100%;border-radius:37px;background:var(--bg);overflow:hidden;position:relative;display:flex;flex-direction:column;isolation:isolate}
+.ctrl{display:flex;gap:8px;align-items:center}
+.ctrl button{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:8px 12px;font-size:13px;font-weight:500;cursor:pointer;color:var(--ink-soft)}
+.ctrl button:hover{background:var(--surface-hi)}
+.ctrl .count{font:500 12px var(--mono);color:var(--muted);min-width:56px;text-align:center}
+
+.notes{display:grid;gap:22px;min-width:0;width:100%}
+.now{border:1px solid var(--border);border-radius:16px;background:var(--surface);padding:20px;display:grid;gap:12px}
+.now .row{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.now h3{font-size:22px}
+.now .chap{font:500 12px var(--mono);color:var(--muted)}
+.borrow{display:flex;gap:8px;flex-wrap:wrap}
+.bchip{font:600 10.5px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;padding:6px 8px;border-radius:6px;border:1px solid var(--accent-border);color:var(--live-ink)}
+.bchip.gg{border-color:var(--hair-chrome);color:var(--ink-soft)}
+.now p{font-size:14px;color:var(--ink-soft)}
+.now .fix{font-size:13px;color:var(--text-2);border-top:1px solid var(--hair);padding-top:10px}
+.now .fix b{color:var(--win);font-weight:600}
+.steps{list-style:none;margin:0;padding:0;display:grid}
+.steps li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 6px;border-bottom:1px solid var(--hair);cursor:pointer;border-radius:6px}
+.steps li:hover{background:var(--surface)}
+.steps .i{font:500 11px var(--mono);color:var(--muted)}
+.steps .t{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.steps .f{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.steps li.cur{background:var(--surface-hi)}
+.steps li.cur .t{font-weight:600}
+.steps li.cur .i{color:var(--accent)}
+.steps li.chapter{cursor:default;padding-top:14px;border-bottom:0}
+.steps li.chapter:hover{background:none}
+.steps li.chapter .t{font:600 11px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+/* voice + checklist */
+section.more{margin-top:72px;display:grid;gap:22px}
+.tableWrap{overflow-x:auto;border:1px solid var(--border);border-radius:16px}
+table{border-collapse:collapse;width:100%;min-width:680px;font-size:13.5px}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--hair);vertical-align:top}
+thead th{font:600 12px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--text-2);background:var(--surface)}
+tr:last-child td{border-bottom:0}
+td.old{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(255,59,92,.5)}
+td.new{color:var(--text);font-weight:500}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.rule{border:1px solid var(--border);border-radius:16px;padding:16px 18px;background:var(--surface);display:grid;gap:6px;align-content:start}
+.rule b{font:600 17px/1.1 var(--display);text-transform:uppercase}
+.rule span{font-size:13.5px;color:var(--ink-soft)}
+.checks{display:grid;gap:0;border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.checks div{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;padding:12px 16px;border-bottom:1px solid var(--hair);background:var(--surface);font-size:13.5px}
+.checks div:last-child{border-bottom:0}
+.checks svg{color:var(--win);margin-top:2px}
+.checks q{color:var(--muted);quotes:none}
+.checks b{font-weight:600}
+.foot{margin-top:36px;font-size:12px;color:var(--muted)}
+
+/* ================== IN-PHONE ================== */
+.island{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:96px;height:28px;border-radius:20px;background:#000;z-index:60}
+.status{height:46px;flex-shrink:0;display:flex;justify-content:space-between;align-items:center;padding:6px 28px 0;font:600 13px/1 var(--body);position:relative;z-index:50}
+.app{flex:1;display:flex;flex-direction:column;position:relative;min-height:0}
+.pad{padding:0 22px}
+.H{font:700 34px/.98 var(--display);text-transform:uppercase;letter-spacing:.005em}
+.S{font-size:14px;color:var(--text-2);margin-top:10px;line-height:1.45;max-width:30ch}
+.E{font:600 10.5px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--live-ink)}
+.cta{margin-top:auto;padding:12px 20px 24px;display:grid;gap:4px;position:relative;z-index:5}
+.btn{height:52px;border-radius:4px;border:0;background:var(--text);color:#0D0D10;font:600 13px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:0 18px}
+.btn.or{background:var(--accent);color:#fff}
+.btn.ghost{background:none;color:var(--text-2);height:40px;justify-content:center;letter-spacing:.04em;text-transform:none;font-weight:500;font-size:13.5px}
+.btn[disabled]{background:var(--tile);color:var(--muted);cursor:default}
+.ex{position:absolute;right:14px;bottom:6px;font:500 9px var(--mono);color:#4E4E58;letter-spacing:.05em;z-index:70;pointer-events:none}
+
+/* header: the logo is the progress meter */
+.hdr{display:flex;align-items:center;gap:12px;padding:4px 18px 0;position:relative;z-index:40;height:52px}
+.markBtn{border:0;background:none;padding:6px;margin:-6px;cursor:pointer;display:grid;place-items:center}
+.mark{width:40px;height:auto;overflow:visible;display:block}
+.mark rect{fill:var(--dim);transition:fill .45s ease}
+.mark rect.on{fill:#F2F2F6}
+.mark rect.fresh{fill:var(--accent)}
+.mark polygon{fill:#FD6A03;transition:transform .5s cubic-bezier(.2,.7,.2,1);transform-origin:100px 122px}
+.hlab{display:grid;gap:3px;min-width:0;flex:1}
+.hlab b{font:600 12px/1 var(--body);letter-spacing:.12em;text-transform:uppercase}
+.hlab span{font:500 10.5px/1 var(--mono);color:var(--muted)}
+.hlab span em{font-style:normal;color:var(--live-ink)}
+.chaps{display:flex;gap:3px}
+.chaps i{width:16px;height:3px;border-radius:2px;background:var(--dim)}
+.chaps i.h{background:linear-gradient(90deg,#F2F2F6 50%,var(--dim) 50%)}
+.chaps i.f{background:#F2F2F6}
+
+/* welcome */
+.welcome{flex:1;display:flex;flex-direction:column;position:relative}
+.welcome canvas{position:absolute;inset:0;width:100%;height:100%}
+.welcome .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,13,16,.2) 0%,rgba(13,13,16,0) 30%,rgba(13,13,16,.85) 62%,#0D0D10 80%)}
+.bigMark{position:absolute;left:50%;top:118px;transform:translateX(-50%);width:96px}
+.bigMark rect{fill:#F2F2F6;opacity:.18;animation:sweep 2.4s linear infinite}
+.bigMark rect:nth-child(1),.bigMark rect:nth-child(2){animation-delay:0s}
+.bigMark rect:nth-child(3),.bigMark rect:nth-child(4){animation-delay:.6s}
+.bigMark rect:nth-child(5),.bigMark rect:nth-child(6){animation-delay:1.2s}
+.bigMark rect:nth-child(7),.bigMark rect:nth-child(8){animation-delay:1.8s}
+.bigMark.solid rect{animation:none;opacity:1}
+@keyframes sweep{0%{opacity:1}35%{opacity:.18}100%{opacity:.18}}
+
+/* sport carousel */
+.car{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px 22px 6px;scrollbar-width:none;flex:1;min-height:0}
+.car::-webkit-scrollbar{display:none}
+.sport{scroll-snap-align:center;flex:0 0 236px;border-radius:22px;position:relative;overflow:hidden;cursor:pointer;border:1.5px solid transparent;text-align:left;padding:0;background:#16161B;display:flex;flex-direction:column;transition:border-color .3s,transform .3s}
+.sport .bg{position:absolute;inset:0}
+.sport.bb .bg{background:radial-gradient(120% 70% at 70% 20%,rgba(216,181,141,.32),transparent 60%),linear-gradient(180deg,#221C16,#141216)}
+.sport.pb .bg{background:radial-gradient(120% 70% at 70% 20%,rgba(156,207,190,.30),transparent 60%),linear-gradient(180deg,#14201D,#121516)}
+.sport .lines{position:absolute;inset:0;opacity:.35}
+.sport .art{position:absolute;right:-46px;top:30px;width:230px;height:230px;transition:transform .7s cubic-bezier(.2,.8,.2,1.15)}
+.sport.sel .art{transform:rotate(-32deg) scale(1.06)}
+.sport.pop .art{animation:pop .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{0%{transform:scale(1)}35%{transform:scale(.9) rotate(8deg)}100%{transform:rotate(-32deg) scale(1.06)}}
+.sport .txt{margin-top:auto;padding:18px;position:relative;display:grid;gap:4px}
+.sport .nm{font:700 40px/.9 var(--display);text-transform:uppercase}
+.sport.bb .nm{color:var(--bball)}
+.sport.pb .nm{color:var(--pickle)}
+.sport .sb{font-size:12.5px;color:var(--ink-soft)}
+.sport .nb{font:500 11px var(--mono);color:var(--muted)}
+.sport.sel.bb{border-color:var(--bball)}
+.sport.sel.pb{border-color:var(--pickle)}
+.sport .tick{position:absolute;top:14px;left:14px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.35);border:1.5px solid rgba(242,242,246,.3);color:#0D0D10;transition:all .3s}
+.sport.sel.bb .tick{background:var(--bball);border-color:var(--bball)}
+.sport.sel.pb .tick{background:var(--pickle);border-color:var(--pickle)}
+.dots{display:flex;gap:6px;justify-content:center;padding:6px 0 0}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--dim)}
+.dots i.on{background:var(--text)}
+.both{display:flex;justify-content:center;padding-top:10px}
+.both button{background:none;border:1px solid var(--border);border-radius:20px;padding:7px 14px;font-size:12.5px;color:var(--text-2);cursor:pointer;display:flex;gap:7px;align-items:center}
+.both button.on{border-color:var(--text);color:var(--text)}
+
+/* map / location */
+.mapWrap{position:absolute;inset:0;overflow:hidden;cursor:grab;touch-action:none}
+.mapWrap:active{cursor:grabbing}
+.mapLayer{position:absolute;left:-200px;top:-200px;width:740px;height:1120px;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.mapLayer.drag{transition:none}
+.mapLayer svg{width:100%;height:100%;display:block}
+.mapFade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#0D0D10 0%,rgba(13,13,16,.75) 22%,rgba(13,13,16,0) 40%,rgba(13,13,16,0) 55%,rgba(13,13,16,.9) 70%)}
+.locPanel{position:relative;z-index:10;display:grid;gap:8px;margin-top:14px}
+.search{display:flex;align-items:center;gap:10px;height:46px;border-radius:13px;background:rgba(31,31,37,.92);border:1px solid var(--hair-chrome);padding:0 14px;backdrop-filter:blur(8px)}
+.search input{flex:1;min-width:0;background:none;border:0;color:var(--text);font:400 14px var(--body);outline:none}
+.search input::placeholder{color:var(--muted)}
+.sugg{display:grid;background:var(--surface-hi);border:1px solid var(--hair-chrome);border-radius:13px;overflow:hidden}
+.sugg button{background:none;border:0;border-bottom:1px solid var(--hair);text-align:left;padding:11px 14px;font-size:13.5px;cursor:pointer;display:flex;justify-content:space-between}
+.sugg button span{color:var(--muted);font-size:12px}
+.gps{display:flex;align-items:center;gap:8px;background:none;border:0;color:var(--text);font-size:13.5px;font-weight:600;cursor:pointer;padding:6px 2px}
+.gps svg{color:#4A90FF}
+.dragHint{font-size:11.5px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.pin{position:absolute;transform:translate(-50%,-100%);border:0;background:none;cursor:pointer;display:grid;justify-items:center;gap:2px;padding:0;z-index:6;animation:drop .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes drop{from{opacity:0;transform:translate(-50%,-130%)}to{opacity:1;transform:translate(-50%,-100%)}}
+.pin .bub{font:600 11px/1 var(--body);background:var(--surface-hi);border:1px solid var(--hair-chrome);padding:6px 8px;border-radius:8px;white-space:nowrap;display:flex;gap:6px;align-items:center}
+.pin .bub b{font:600 13px/1 var(--display);color:var(--live-ink)}
+.pin .stem{width:2px;height:9px;background:var(--hair-chrome)}
+.pin.sel .bub{background:var(--accent);border-color:var(--accent)}
+.pin.sel .bub b{color:#fff}
+.me{position:absolute;width:16px;height:16px;border-radius:50%;background:#4A90FF;border:2.5px solid #fff;transform:translate(-50%,-50%);z-index:5;box-shadow:0 0 0 8px rgba(74,144,255,.18)}
+.sheetList{position:relative;z-index:10;margin-top:auto;background:rgba(18,18,22,.96);border-top:1px solid var(--hair-chrome);border-radius:22px 22px 0 0;padding:6px 18px 0;backdrop-filter:blur(10px)}
+.grab{width:36px;height:5px;border-radius:3px;background:#3A3A44;margin:4px auto 6px}
+.crow{display:flex;align-items:center;gap:12px;padding:10px 0;border:0;border-bottom:1px solid var(--hair);background:none;width:100%;text-align:left;cursor:pointer}
+.crow .nm{flex:1;min-width:0}
+.crow .nm b{display:block;font:600 16px/1.1 var(--display);text-transform:uppercase}
+.crow .nm span{font-size:11.5px;color:var(--muted)}
+.crow .on{font:600 20px/1 var(--display);color:var(--live-ink);text-align:right}
+.crow .on small{display:block;font:500 9px var(--body);color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+.crow.sel .nm b{color:var(--accent)}
+.crow .rd{width:20px;height:20px;border-radius:50%;border:1.5px solid #3A3A44;flex-shrink:0}
+.crow.sel .rd{border:6px solid var(--accent)}
+
+/* crew interstitial */
+.crew{flex:1;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.crew canvas{position:absolute;inset:0;width:100%;height:100%}
+.crew .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,13,16,0) 30%,rgba(13,13,16,.9) 64%,#0D0D10 78%)}
+.faces{display:flex;margin-top:18px}
+.faces span{width:38px;height:38px;border-radius:50%;border:2px solid #0D0D10;margin-left:-9px;display:grid;place-items:center;font:600 12px var(--display);color:var(--ink-soft);background:linear-gradient(135deg,#2E2E36,#1C1C21)}
+.faces span:first-child{margin-left:0}
+.faces span.more{background:var(--accent);color:#fff;font-size:11px}
+.stat3{display:grid;grid-template-columns:repeat(3,1fr);margin-top:18px;border-top:1px solid var(--hair);padding-top:12px}
+.stat3 b{display:block;font:600 26px/1 var(--display);font-variant-numeric:tabular-nums}
+.stat3 b.l{color:var(--live-ink)}
+.stat3 span{font:500 9.5px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+
+/* handle */
+.idcard{margin-top:22px;border-radius:20px;border:1px solid var(--hair-chrome);background:linear-gradient(160deg,#202027,#16161B);padding:18px;display:grid;gap:14px}
+.idrow{display:flex;gap:14px;align-items:center}
+.av{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#34343E,#1C1C21);display:grid;place-items:center;font:600 20px var(--display);color:var(--ink-soft);border:1.5px solid var(--hair-chrome);flex-shrink:0;position:relative}
+.av i{position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;background:var(--text);color:#0D0D10;display:grid;place-items:center;border:2px solid #1C1C21}
+.field{display:flex;align-items:center;border-bottom:1.5px solid var(--text);padding-bottom:6px;gap:2px;flex:1;min-width:0}
+.field span{font:600 24px/1 var(--display);color:var(--muted)}
+.field input{flex:1;min-width:0;background:none;border:0;color:var(--text);font:600 24px/1 var(--display);text-transform:uppercase;outline:none;padding:0}
+.ok{font-size:12px;color:var(--win);display:flex;gap:5px;align-items:center}
+.meta2{display:flex;gap:6px;flex-wrap:wrap}
+.meta2 span{font-size:11.5px;padding:4px 9px;border-radius:9px;background:var(--tile);color:var(--ink-soft)}
+
+/* visibility */
+.vis{display:grid;gap:8px;margin-top:18px}
+.vopt{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;align-items:start;padding:13px 14px;border-radius:13px;background:var(--surface);border:1px solid var(--border);cursor:pointer;text-align:left;transition:all .25s}
+.vopt .rd{width:20px;height:20px;border-radius:50%;border:1.5px solid #3A3A44;margin-top:1px}
+.vopt.sel{border-color:var(--text);background:var(--surface-hi)}
+.vopt.sel .rd{border:6px solid var(--text)}
+.vopt b{font-weight:600;font-size:14.5px;display:flex;gap:8px;align-items:center}
+.vopt b small{font:600 9.5px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border:1px solid var(--hair-chrome);padding:3px 6px;border-radius:5px}
+.vopt p{font-size:12px;color:var(--text-2);margin-top:3px;line-height:1.4}
+.seen{margin-top:12px;border-radius:13px;background:var(--sheet);border:1px dashed var(--hair-chrome);padding:12px 14px;display:grid;gap:8px}
+.seen .k{font:600 9.5px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.seenRow{display:flex;align-items:center;gap:10px;font-size:13px}
+.seenRow .av{width:30px;height:30px;font-size:11px;border-width:1px}
+.seenRow .av.anon{background:var(--tile);color:var(--muted)}
+.seenRow em{font-style:normal;color:var(--muted);font-size:11.5px;margin-left:auto}
+
+/* geofence */
+.geo{position:relative;height:300px;margin:16px -22px 0;overflow:hidden;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);background:#0E0E12}
+.geo svg{position:absolute;inset:0;width:100%;height:100%}
+.fence{transition:stroke .35s,fill .35s}
+.geo.in .fence{stroke:var(--win)!important;fill:rgba(0,232,122,.12)!important}
+.walker{position:absolute;width:30px;height:30px;transform:translate(-50%,-50%);border-radius:50%;background:#1F1F25;border:2px solid #fff;display:grid;place-items:center;font:600 11px var(--display);z-index:3;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.trail{position:absolute;inset:0}
+.gchip{position:absolute;left:50%;top:18px;transform:translate(-50%,-6px);background:var(--surface-hi);border:1px solid var(--hair-chrome);border-radius:20px;padding:7px 12px;font-size:12px;font-weight:600;display:flex;gap:7px;align-items:center;white-space:nowrap;opacity:0;transition:all .35s;z-index:4}
+.geo.in .gchip{opacity:1;transform:translate(-50%,0);border-color:rgba(0,232,122,.5);color:var(--win)}
+.gcount{position:absolute;right:14px;bottom:12px;font:600 11px var(--body);color:var(--muted);z-index:4;text-align:right}
+.gcount b{display:block;font:600 24px/1 var(--display);color:var(--live-ink);font-variant-numeric:tabular-nums}
+.small{font-size:12px;color:var(--text-2);margin-top:12px;display:flex;gap:9px;align-items:flex-start;line-height:1.45}
+.small svg{flex-shrink:0;color:var(--muted);margin-top:1px}
+
+/* push */
+.lockscreen{margin-top:22px;border-radius:22px;padding:18px 12px 12px;background:radial-gradient(120% 80% at 50% 0%,rgba(252,76,2,.18),transparent 60%),#121216;border:1px solid var(--hair)}
+.lockscreen .time{font:600 46px/1 var(--display);text-align:center;color:var(--ink-soft)}
+.lockscreen .date{font-size:11.5px;text-align:center;color:var(--muted);margin-bottom:14px}
+.push{background:rgba(44,44,52,.92);border-radius:16px;padding:11px 12px;display:flex;gap:10px;border:1px solid var(--hair-chrome);animation:slidein .6s .3s cubic-bezier(.2,.8,.2,1) both}
+.push+.push{margin-top:7px;animation-delay:.6s;opacity:.7}
+@keyframes slidein{from{opacity:0;transform:translateY(-12px)}}
+.push .ni{width:34px;height:34px;border-radius:8px;background:#0D0D10;display:grid;place-items:center;flex-shrink:0;border:1px solid var(--hair-chrome)}
+.push .nt{font-size:12.5px;line-height:1.35;min-width:0}
+.push .nt b{display:flex;justify-content:space-between;font-weight:600;font-size:12px}
+.push .nt b span{color:var(--muted);font-weight:400}
+
+/* home */
+.home{flex:1;display:flex;flex-direction:column;min-height:0;overflow:auto;scrollbar-width:none}
+.home::-webkit-scrollbar{display:none}
+.hHead{display:flex;align-items:center;gap:12px;padding:4px 18px 0;height:52px}
+.hHead .mark{width:26px}
+.hHead b{font:600 22px/1 var(--display);text-transform:uppercase;flex:1}
+.celebrate{margin:4px 16px 0;padding:12px 14px;border-radius:13px;background:var(--accent-dim);border:1px solid var(--accent-border);font-size:13px;display:flex;gap:10px;align-items:center;animation:slidein .5s both}
+.celebrate b{font-weight:600}
+.next{margin:12px 16px 0;border-radius:20px;border:1px solid var(--hair-chrome);background:linear-gradient(180deg,#202027,#19191E);padding:16px;display:grid;gap:12px}
+.next .k{font:600 10px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--live-ink);display:flex;gap:6px;align-items:center}
+.next .k i{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px rgba(252,76,2,.25)}
+.next h4{font:700 28px/1 var(--display);text-transform:uppercase;margin:0}
+.next .sub{font-size:12.5px;color:var(--text-2)}
+.next .faces{margin-top:0}
+.next .faces span{width:30px;height:30px;font-size:10px}
+.next .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.next .row2 .btn{height:44px;font-size:11.5px;justify-content:center}
+.next .row2 .btn.line{background:none;border:1px solid var(--hair-chrome);color:var(--text)}
+.next .row2 .btn.joined{background:var(--accent);color:#fff}
+.week{margin:12px 16px 0;padding:14px 16px;border-radius:16px;background:var(--surface);border:1px solid var(--border)}
+.week .k{font:600 10px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between}
+.bars{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:64px;margin-top:10px}
+.bars div{display:grid;gap:4px;justify-items:center;align-self:end}
+.bars i{width:100%;border-radius:3px;background:rgba(252,76,2,.38)}
+.bars i.hot{background:var(--accent)}
+.bars span{font:500 9.5px var(--mono);color:var(--muted)}
+.bars .today span{color:var(--text)}
+.firstwk{margin:12px 16px 18px;padding:14px 16px;border-radius:16px;background:var(--sheet);border:1px solid var(--border)}
+.firstwk .top2{display:flex;justify-content:space-between;align-items:baseline}
+.firstwk .top2 b{font:600 16px/1 var(--display);text-transform:uppercase}
+.firstwk .top2 span{font:500 11px var(--mono);color:var(--muted)}
+.pbar{height:4px;border-radius:2px;background:var(--tile);margin-top:10px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--accent);transition:width .6s}
+.fw{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--hair);font-size:13px}
+.fw:last-child{border-bottom:0;padding-bottom:0}
+.fw .cb{width:20px;height:20px;border-radius:50%;border:1.5px solid #3A3A44;display:grid;place-items:center;flex-shrink:0}
+.fw.d .cb{background:var(--accent);border-color:var(--accent);color:#fff}
+.fw.d .tx{color:var(--muted)}
+.fw .tx{flex:1}
+.fw .tx small{display:block;font-size:11px;color:var(--muted)}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brandrow">
+      <svg viewBox="0 0 250 240" aria-hidden="true"><rect width="76" height="18" fill="#F2F2F6"/><rect width="18" height="76" fill="#F2F2F6"/><rect x="174" width="76" height="18" fill="#F2F2F6"/><rect x="232" width="18" height="76" fill="#F2F2F6"/><rect x="174" y="222" width="76" height="18" fill="#F2F2F6"/><rect x="232" y="164" width="18" height="76" fill="#F2F2F6"/><rect y="222" width="76" height="18" fill="#F2F2F6"/><rect y="164" width="18" height="76" fill="#F2F2F6"/><polygon points="123,59 62,122 125,184 138,170 91,122 138,73" fill="#FD6A03"/></svg>
+      <span>LocalCheck · Onboarding, round 2 · Oct 31</span>
+    </div>
+    <h1>Four <em>corners.</em><br>One court.</h1>
+    <p class="lede">A new concept built from what Strava, Nike Run Club and adidas actually ship, and from your seven comments on round 1. The logo is the progress bar: four corner brackets, one per chapter, filling clockwise like the loading sweep. When all four are lit, the chevron turns into the Home header.</p>
+  </header>
+
+  <section class="board" aria-labelledby="refsH">
+    <div class="sectionHead"><span class="eyebrow">What the apps that made it do</span><h2 id="refsH">The reference board</h2></div>
+    <div class="refs">
+      <article class="ref">
+        <h3>Strava</h3>
+        <p class="what">One question per screen, and every question says why it's asked. A sport grid, a full-screen break for social proof, a privacy screen with a map, a notification screen with a fake push, then a checklist on Home.</p>
+        <blockquote>“What’s your name? This is how your friends can find you on Strava.”<small>Name screen</small></blockquote>
+        <blockquote>“You’re in good company. 150+ million runners… are excited to move with you.”<small>Full-bleed photo break mid-quiz</small></blockquote>
+        <blockquote>“You’ve joined the world’s largest team!” · checklist 0/4<small>First Home screen</small></blockquote>
+        <p class="take">We take: the reason under each question, a crew break, the privacy screen, the push mock-up, and the checklist on Home.</p>
+        <p class="src">Source: <a href="https://www.botsi.com/resources/flows/apps/strava">Botsi teardown, Oct 2026 build</a></p>
+      </article>
+      <article class="ref">
+        <h3>Nike Run Club</h3>
+        <p class="what">Brand first. A black splash with the swoosh, then full-bleed running footage with one line and two short buttons. Very little text. The tone is a friend who runs, not a form.</p>
+        <blockquote>“Love it or hate it, we’ll run with you.”<small>Welcome, over video · Join Us / Sign In</small></blockquote>
+        <blockquote>“New to the club? Join now and get started.”<small>Guide slide</small></blockquote>
+        <p class="take">We take: a big brand moment up front, one line of copy per screen, and the “club” tone.</p>
+        <p class="src">Source: <a href="https://screensdesign.com/apps/nike-run-club-running-coach/">ScreensDesign recording</a>, <a href="https://pageflows.com/post/ios/onboarding/nike-run-club/">Page Flows</a></p>
+      </article>
+      <article class="ref">
+        <h3>adidas</h3>
+        <p class="what">Condensed uppercase headlines and a thin segmented bar. Each permission gets its own warm-up screen before the system prompt. The last step says so out loud.</p>
+        <blockquote>“LAST ONE! SET YOUR SHOPPING PREFERENCE. We’ll make this the default… You can change it at any time.”<small>adidas app</small></blockquote>
+        <blockquote>“GET IMPORTANT UPDATES. Be the very first to know.” · ENABLE NOTIFICATIONS →<small>Permission warm-up</small></blockquote>
+        <p class="take">We take: “Last one.”, a warm-up before each permission, “change it anytime”, and arrow buttons.</p>
+        <p class="src">Source: <a href="https://screensdesign.com/showcase/adidas-shop-shoes-clothing">ScreensDesign</a>, <a href="https://screensdesign.com/showcase/adidas-running-run-tracker">adidas Running</a></p>
+      </article>
+      <article class="ref">
+        <h3>Street FC</h3>
+        <p class="what">The closest app to ours: pickup games in found spaces. It sells the club, not the app. It uses FIFA-style player cards, streak leaderboards and peer ratings, and the first game is free.</p>
+        <blockquote>“Let’s build the biggest football club on the planet.”<small>Founder launch post</small></blockquote>
+        <blockquote>“No leagues, no teams — just slots throughout the week for people to reserve.”</blockquote>
+        <p class="take">We take: the crew comes first, and the onboarding ends on a real game this week that you can join.</p>
+        <p class="src">Source: <a href="https://dens.medium.com/lets-build-the-biggest-football-club-on-the-planet-fc79dcc141b4">Dennis Crowley, Medium</a>, <a href="https://apps.apple.com/us/app/street-fc/id1467382935">App Store</a></p>
+      </article>
+    </div>
+    <p class="hint">I couldn't get SNKRS onboarding screens from any public teardown, so it isn't cited.</p>
+  </section>
+
+  <section aria-labelledby="protoH">
+    <div class="sectionHead"><span class="eyebrow">The new idea · clickable</span><h2 id="protoH">Four Corners</h2>
+      <p class="lede">Four chapters: Account (already done), Your game, You, Go live. Each chapter is one corner of the logo. Single taps come first, then the identity questions, then the two permissions. The flow ends on Home with tonight's run.</p></div>
+    <div class="stage">
+      <div class="phoneCol">
+        <div class="phone"><div class="screen" id="screen"></div></div>
+        <div class="ctrl">
+          <button id="prev">Back</button><span class="count" id="count">1 / 9</span><button id="next">Skip ahead</button><button id="reset">Restart</button>
+        </div>
+        <p class="hint">Swipe the sport cards, drag the map, type a city. Tap the logo to go back.</p>
+      </div>
+      <div class="notes">
+        <div class="now" aria-live="polite">
+          <div class="row"><h3 id="nT"></h3><span class="chap" id="nC"></span></div>
+          <div class="borrow" id="nB"></div>
+          <p id="nP"></p>
+          <p class="fix" id="nF"></p>
+        </div>
+        <ol class="steps" id="steps"></ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="more">
+    <div class="sectionHead"><span class="eyebrow">Voice</span><h2>How it talks now</h2>
+      <p class="lede">The rules below come from the reference copy. The table shows round 1's lines next to their replacements.</p></div>
+    <div class="rules">
+      <div class="rule"><b>Headline: 2–4 words</b><span>Uppercase, Oswald 700. A statement or a short question. “FIND YOUR COURT.” (adidas, Nike)</span></div>
+      <div class="rule"><b>One line of why</b><span>Under every ask, one sentence on what it gets you. (Strava's “This is how your friends can find you”)</span></div>
+      <div class="rule"><b>Reassure, then stop</b><span>“Change it anytime in Settings.” Once per screen, never more. (adidas)</span></div>
+      <div class="rule"><b>Buttons say the action</b><span>Verb and object with an arrow: “MAKE ELLIS HOME →”. No “Continue” where a real action fits.</span></div>
+      <div class="rule"><b>Talk like the crew</b><span>The court is a place with people at it, not a feature. “Ellis has a crew.” (Street FC, NRC's “club”)</span></div>
+    </div>
+    <div class="tableWrap"><table>
+      <thead><tr><th>Screen</th><th>Round 1</th><th>Round 2</th></tr></thead>
+      <tbody>
+        <tr><td>Court</td><td class="old">Pick your court. Tap it and you're there.</td><td class="new">FIND YOUR COURT. See who's playing near you right now.</td></tr>
+        <tr><td>Court progress</td><td class="old">last tap before you're in</td><td class="new">YOUR GAME · 2 of 2</td></tr>
+        <tr><td>Handle</td><td class="old">This is you on the board.</td><td class="new">THIS IS YOU. It's how players find you and add you.</td></tr>
+        <tr><td>Auto check-in</td><td class="old">2 left · about 20 sec / Check in when you walk up.</td><td class="new">WALK ON. YOU'RE IN. Get to Ellis and you're on the count. Leave and you're off.</td></tr>
+        <tr><td>Alerts</td><td class="old">Know when your court fills up.</td><td class="new">LAST ONE. DON'T MISS A RUN.</td></tr>
+        <tr><td>Finish</td><td class="old">Ellis Park is lit. See you at 6 PM.</td><td class="new">You're in. Tonight's run is at 6.</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="sectionHead" style="margin-top:28px"><span class="eyebrow">Your comments</span><h2>All seven, handled</h2></div>
+    <div class="checks" id="checks"></div>
+    <p class="foot">Court names, counts, players and the map are example data. In the app the map would be the real Mapbox dark style (the picker already uses <code>dark-v11</code>), and the contour lines would come from a Mapbox terrain layer. Short reference quotes are shown for comparison only.</p>
+  </section>
+</div>
+
+<script>
+(function(){
+const ICON={check:'<path d="M20 6 9 17l-5-5"/>',arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',nav:'<path d="m3 11 19-9-9 19-2-8-8-2Z"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11.5v-2a1.5 1.5 0 0 1 3 0V12M14 10.5a1.5 1.5 0 0 1 3 0V12M17 11a1.5 1.5 0 0 1 3 0v3a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7L4.3 15a1.5 1.5 0 0 1 2.4-1.8L8 15"/>',lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4Z"/><circle cx="12" cy="13" r="3.5"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',both:'<circle cx="8" cy="12" r="5"/><circle cx="16" cy="12" r="5"/>',eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>'};
+const ic=(n,s=18,w=2)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
+const status=`<div class="island"></div><div class="status"><span>6:12</span><span style="display:flex;gap:5px;align-items:center"><svg width="16" height="10" viewBox="0 0 16 10"><rect y="6" width="3" height="4" rx="1" fill="#F2F2F6"/><rect x="4.3" y="4" width="3" height="6" rx="1" fill="#F2F2F6"/><rect x="8.6" y="2" width="3" height="8" rx="1" fill="#F2F2F6"/><rect x="13" width="3" height="10" rx="1" fill="#F2F2F6"/></svg><svg width="24" height="11" viewBox="0 0 24 11"><rect x=".5" y=".5" width="20" height="10" rx="3" fill="none" stroke="#9C9CA6"/><rect x="2" y="2" width="15" height="7" rx="1.5" fill="#F2F2F6"/></svg></span></div>`;
+/* corners, clockwise from top-left: each corner = [horizontal arm, vertical arm] */
+const ARMS=[['0,0,76,18','0,0,18,76'],['174,0,76,18','232,0,18,76'],['232,164,18,76','174,222,76,18'],['0,222,76,18','0,164,18,76']];
+function markSVG(filled,fresh,cls=''){ // filled = number of arms lit (0..8)
+  let r='';ARMS.flat().forEach((a,i)=>{const [x,y,w,h]=a.split(',');r+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" class="${i<filled?'on':''} ${i===fresh?'fresh':''}"/>`;});
+  return `<svg class="mark ${cls}" viewBox="0 0 250 240" aria-hidden="true">${r}<polygon points="123,59 62,122 125,184 138,170 91,122 138,73"/></svg>`;
+}
+const smallLogo=`<svg width="18" viewBox="0 0 250 240"><rect width="76" height="18" fill="#F2F2F6"/><rect width="18" height="76" fill="#F2F2F6"/><rect x="174" width="76" height="18" fill="#F2F2F6"/><rect x="232" width="18" height="76" fill="#F2F2F6"/><rect y="222" width="76" height="18" fill="#F2F2F6"/><rect y="164" width="18" height="76" fill="#F2F2F6"/><rect x="174" y="222" width="76" height="18" fill="#F2F2F6"/><rect x="232" y="164" width="18" height="76" fill="#F2F2F6"/><polygon points="123,59 62,122 125,184 138,170 91,122 138,73" fill="#FD6A03"/></svg>`;
+
+const COURTS=[{id:'ellis',n:'Ellis Park',s:'Ellis',d:'0.4 mi',on:6,home:38,x:470,y:520,nx:'6 PM'},{id:'ham',n:'Hamilton Rec',s:'Hamilton',d:'1.1 mi',on:3,home:21,x:300,y:420,nx:'7 PM'},{id:'pier',n:'Pier 4 Courts',s:'Pier 4',d:'1.8 mi',on:0,home:12,x:360,y:690,nx:'Sat 10 AM'}];
+const CHAP=['Account','Your game','You','Go live'];
+/* screens: chapter index, arms lit when shown */
+const SCREENS=[
+ {id:'welcome',ch:0,arms:2,t:'You’re in',f:'Brand moment'},
+ {id:'sport',ch:1,arms:2,t:'What do you play?',f:'1 swipe + tap'},
+ {id:'court',ch:1,arms:3,t:'Find your court',f:'Location, 3 ways'},
+ {id:'crew',ch:1,arms:4,t:'Ellis has a crew',f:'Social proof'},
+ {id:'handle',ch:2,arms:4,t:'This is you',f:'Pre-filled'},
+ {id:'vis',ch:2,arms:5,t:'Who sees you?',f:'Private default'},
+ {id:'auto',ch:3,arms:6,t:'Walk on. You’re in.',f:'Permission'},
+ {id:'alerts',ch:3,arms:7,t:'Last one',f:'Permission'},
+ {id:'home',ch:4,arms:8,t:'Home: tonight’s run',f:'Reward'}
+];
+const NOTES={
+ welcome:{b:['Nike Run Club','Endowed progress'],p:'The loading sweep from the auth screen keeps running, then the corners settle, and the top-left corner stays lit: Account is done. It’s the NRC brand moment (logo over footage, one line), using the animation the app already has. The four corners are the progress bar for the rest of the flow.',f:'<b>Comment: logo as dynamic branding.</b> The spinner logo becomes the progress meter, and its chevron is the back button on every screen.'},
+ sport:{b:['Strava sport grid','Nike visuals','Single tap'],p:'Full-height cards you swipe through. Each sport has its own colour, art and court lines, and the ball spins when you pick it. These colours become the sport colours across the app. “I play both” is a toggle below the cards, not a third card.',f:'<b>Comment: better sport graphics, carousel, animate on press.</b> Sand for basketball and mint for pickleball are the existing sport tokens, now used big.'},
+ court:{b:['adidas warm-up','Strava privacy map'],p:'The map itself is the screen, and there are three ways in: “Use my location” (the only thing that triggers the system prompt), search a city or ZIP, or drag the map. Courts drop in as pins with live counts, and a list sheet slides up.',f:'<b>Comment: wording, plus location, city or zooming the map.</b> All three paths are here, and the copy says what you’ll see, not how to tap.'},
+ crew:{b:['Strava “good company”','Street FC club'],p:'A full-screen break between chapters, like Strava’s photo break. It shows real numbers for the court they just picked: players who call it home, who’s on now, and planned visits this week. That’s social proof at the local level, which is what LocalCheck has and Strava doesn’t.',f:'Closes chapter 2. The second corner fills here.'},
+ handle:{b:['Strava name screen','Pre-filled'],p:'Copies Strava’s “This is how your friends can find you” line. The handle comes pre-filled from signup and is checked live. The photo is optional and sits on the same card. There’s no leaderboard.',f:'<b>Comment: the board makes no sense before games or without LocalPlus.</b> Removed. This screen is only about identity.'},
+ vis:{b:['Strava privacy','adidas “change anytime”'],p:'Private is selected by default. Each option says in one line what other players see, and the preview below updates to show exactly how you appear on the court page. It comes before auto check-in on purpose, so that screen can say “we follow your visibility setting”.',f:'<b>Comment: a visibility screen, private by default, also public or friends.</b> Added, and it explains how auto check-in uses it.'},
+ auto:{b:['adidas permission warm-up','Remaining focus'],p:'A dark topographic map with the geofence around Ellis. An avatar walks in, the fence turns green, “Checked in” appears and the on-court count goes up by one. When they walk out, it resets. The privacy line refers back to the choice they just made.',f:'<b>Comment: real map, topographic, geofence that animates green when someone walks in.</b> In the app this is Mapbox dark plus a terrain contour layer, with the walk done in Reanimated.'},
+ alerts:{b:['adidas “LAST ONE!”','Strava push mock-up'],p:'The headline says it’s the last step, the way adidas does. A lock-screen mock-up shows the exact alerts they’ll get. Both buttons light the final arm, so skipping doesn’t cost any progress.',f:'Fourth corner is half lit. Tapping fills it.'},
+ home:{b:['Strava checklist','Street FC “slots”'],p:'All four corners light up, flash orange once, and the mark shrinks into the Home header. The first card is tonight’s run with real faces, plus “I’m in” and “Set my time”. Below it, the week at Ellis and a “Your first week” checklist that starts at 1 of 4, so the goal gradient carries on into the app.',f:'<b>Comment: drop the “when are you playing” question and show the next game or who’s coming instead.</b> The question is gone. The real run and the week replace it.'}
+};
+const CHECKS=[
+ ['Wording copies the current app’s style. Use Nike, adidas, Strava, Street FC.','New voice rules taken from quoted reference copy (above). Every line rewritten.'],
+ ['“Pick your court. Tap it and you’re there.” Also handle location, city, map zoom.','“FIND YOUR COURT.” with three ways in: GPS, city or ZIP search, drag the map.'],
+ ['Better sport graphic, carousel, animate on press, set the colour branding.','Full-height sport cards with their own art, colour and court lines. The ball spins when picked.'],
+ ['Drop “When are you playing next?”. Show the next game or who’s coming, then join or set a time. Add a visibility screen.','Question removed. Home opens on tonight’s run with “I’m in” and “Set my time”. New visibility screen, private by default.'],
+ ['“On the board” makes no sense: no rank before games, and LocalPlus is needed.','Leaderboard cut. “THIS IS YOU.” is only about the handle and photo.'],
+ ['Auto check-in: real map, topographic, geofence goes green when someone walks in.','Dark topographic map, avatar walks into a geofence that turns green and adds to the live count.'],
+ ['Use the logo in the header as dynamic branding. Drop the bell. Keep the court lights.','The logo is the progress bar and back button. No bell. Corners light up like the court lights did.']
+];
+
+let step=0,S={};
+function fresh(){S={sport:null,both:false,loc:null,q:'',court:null,handle:'JESSE_H',vis:'private',auto:null,alerts:null,joined:false,mapX:0,mapY:0};}
+fresh();
+const $=id=>document.getElementById(id);
+const screen=$('screen');
+let timers=[];function clearT(){timers.forEach(t=>{clearTimeout(t);clearInterval(t);cancelAnimationFrame(t)});timers=[];}
+
+function autofill(n){if(n>1&&!S.sport)S.sport='bb';if(n>2&&!S.court){S.court='ellis';S.loc='gps';}if(n>6&&S.auto===null)S.auto=true;if(n>7&&S.alerts===null)S.alerts=true;}
+const court=()=>COURTS.find(c=>c.id===S.court)||COURTS[0];
+
+function header(sc){
+  const arms=sc.arms, freshArm=arms-1;
+  const chapNo=Math.min(sc.ch,3);
+  const within = SCREENS.filter(x=>x.ch===sc.ch); const pos=within.indexOf(sc)+1;
+  const left = 8-arms;
+  let sub = sc.ch===0? 'Account <em>done</em>' : `${pos} of ${within.length} · ${8-arms} steps left`;
+  if(sc.id==='alerts') sub='<em>Last one</em>';
+  else if(sc.id==='auto') sub='Go live · <em>2 left</em>';
+  const chaps=[0,1,2,3].map(i=>{const a=arms-i*2;return `<i class="${a>=2?'f':a===1?'h':''}"></i>`}).join('');
+  return `<div class="hdr"><button class="markBtn" data-act="back" aria-label="Back">${markSVG(arms,freshArm)}</button><div class="hlab"><b>${sc.ch===0?'Welcome':CHAP[sc.ch]}</b><span>${sub}</span></div><div class="chaps" aria-hidden="true">${chaps}</div></div>`;
+}
+
+/* ---- art ---- */
+function courtLines(color){return `<svg class="lines" viewBox="0 0 236 420" preserveAspectRatio="none" fill="none" stroke="${color}" stroke-width="1.2"><rect x="16" y="16" width="204" height="388" rx="2"/><path d="M76 16v120h84V16"/><circle cx="118" cy="136" r="34"/><path d="M36 16v70a82 82 0 0 0 164 0V16"/><path d="M16 404h204M86 404a32 32 0 0 1 64 0"/></svg>`;}
+function pbLines(color){return `<svg class="lines" viewBox="0 0 236 420" preserveAspectRatio="none" fill="none" stroke="${color}" stroke-width="1.2"><rect x="24" y="16" width="188" height="388"/><path d="M24 210h188M118 16v120M118 284v120M24 136h188M24 284h188"/></svg>`;}
+const BALL=`<svg class="art" viewBox="0 0 200 200"><defs><radialGradient id="bg1" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#F2C39A"/><stop offset=".55" stop-color="#D0864A"/><stop offset="1" stop-color="#6B3A18"/></radialGradient><pattern id="peb" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r=".9" fill="rgba(0,0,0,.18)"/></pattern></defs><circle cx="100" cy="100" r="92" fill="url(#bg1)"/><circle cx="100" cy="100" r="92" fill="url(#peb)"/><g fill="none" stroke="#2A160A" stroke-width="4.5" stroke-linecap="round"><path d="M8 100h184"/><path d="M100 8v184"/><path d="M36 36c30 26 30 102 0 128"/><path d="M164 36c-30 26-30 102 0 128"/></g><ellipse cx="70" cy="58" rx="26" ry="14" fill="rgba(255,255,255,.18)" transform="rotate(-30 70 58)"/></svg>`;
+function pball(){let holes='';const pts=[[100,100],[100,58],[100,142],[58,100],[142,100],[70,70],[130,70],[70,130],[130,130],[100,24],[100,176],[24,100],[176,100],[48,48],[152,48],[48,152],[152,152]];pts.forEach(([x,y])=>{const dx=x-100,dy=y-100,d=Math.sqrt(dx*dx+dy*dy)/92;const r=9*(1-d*0.45);holes+=`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*(1-d*0.35)}" fill="#2B4A2A" opacity=".75"/>`});
+ return `<svg class="art" viewBox="0 0 200 200"><defs><radialGradient id="pg1" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#F4FBC8"/><stop offset=".55" stop-color="#C9DE5A"/><stop offset="1" stop-color="#5B6E14"/></radialGradient></defs><g transform="translate(-30 40) rotate(-35 100 100)"><rect x="70" y="-20" width="110" height="140" rx="52" fill="#1E3C35" stroke="#9CCFBE" stroke-width="3"/><rect x="112" y="116" width="26" height="70" rx="8" fill="#0F1F1B" stroke="#9CCFBE" stroke-width="2"/></g><g transform="translate(40 60) scale(.62)"><circle cx="100" cy="100" r="92" fill="url(#pg1)"/>${holes}<ellipse cx="70" cy="58" rx="26" ry="14" fill="rgba(255,255,255,.25)" transform="rotate(-30 70 58)"/></g></svg>`;}
+
+/* procedural streets + topo */
+function rng(seed){return()=>((seed=Math.imul(seed^seed>>>15,1|seed)+0x6D2B79F5|0)>>>0)/4294967296;}
+function topo(w,h,cx,cy,levels,seed,stroke){const r=rng(seed);let p='';const ph=[r()*6,r()*6,r()*6];for(let k=1;k<=levels;k++){let d='';const R=k*22;for(let a=0;a<=64;a++){const t=a/64*Math.PI*2;const rr=R*(1+.18*Math.sin(3*t+ph[0])+.1*Math.sin(5*t+ph[1]+k*.3)+.06*Math.sin(7*t+ph[2]));d+=(a?'L':'M')+(cx+Math.cos(t)*rr*1.25).toFixed(1)+' '+(cy+Math.sin(t)*rr).toFixed(1);}p+=`<path d="${d}Z" fill="none" stroke="${stroke}" stroke-width="${k%4===0?1.3:.7}"/>`;}return p;}
+function streets(w,h,seed){const r=rng(seed);let s='';for(let i=0;i<9;i++){const y=i*h/8+r()*30;s+=`<path d="M-20 ${y} L${w+20} ${y+(r()-.5)*90}" stroke="#191920" stroke-width="${i%3?4:9}" fill="none"/>`;}for(let i=0;i<7;i++){const x=i*w/6+r()*30;s+=`<path d="M${x} -20 L${x+(r()-.5)*80} ${h+20}" stroke="#191920" stroke-width="${i%3?4:9}" fill="none"/>`;}s+=`<path d="M${w*.1} ${h*.95} C ${w*.3} ${h*.6}, ${w*.2} ${h*.3}, ${w*.55} -20" stroke="#14202A" stroke-width="26" fill="none" opacity=".9"/>`;s+=`<rect x="${w*.55}" y="${h*.42}" width="90" height="70" rx="6" fill="#121C17"/><rect x="${w*.25}" y="${h*.32}" width="60" height="50" rx="6" fill="#121C17"/>`;return s;}
+const MAPSVG=`<svg viewBox="0 0 740 1120" preserveAspectRatio="none"><rect width="740" height="1120" fill="#0F0F13"/>${topo(740,1120,520,560,12,7,'rgba(242,242,246,.045)')}${topo(740,1120,200,880,8,3,'rgba(242,242,246,.04)')}${streets(740,1120,11)}</svg>`;
+
+/* ---- screens ---- */
+function scWelcome(){
+  return `<div class="welcome"><canvas id="cv"></canvas><div class="shade"></div>
+   <svg class="bigMark ${S._settled?'solid':''}" id="bigMark" viewBox="0 0 250 240">${ARMS.flat().map((a,i)=>{const [x,y,w,h]=a.split(',');return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#F2F2F6"/>`}).join('')}<polygon points="123,59 62,122 125,184 138,170 91,122 138,73" fill="#FD6A03"/></svg>
+   <div class="pad" style="margin-top:auto;position:relative;z-index:2;padding-bottom:4px">
+     <div class="E">Account created</div>
+     <h2 class="H" style="font-size:48px;margin-top:10px">You’re in.</h2>
+     <p class="S">Now let’s get you on the court. Takes about a minute.</p>
+   </div>
+   <div class="cta"><button class="btn or" data-go="1">Let’s go ${ic('arrow',18)}</button></div></div>`;
+}
+function scSport(){
+  const card=(k,name,sub,num,art,lines)=>`<button class="sport ${k} ${S.sport===k?'sel':''}" data-sport="${k}" aria-pressed="${S.sport===k}"><span class="bg"></span>${lines}${art}<span class="tick">${ic('check',14,3)}</span><span class="txt"><span class="nm">${name}</span><span class="sb">${sub}</span><span class="nb">${num}</span></span></button>`;
+  return `<div class="app"><div class="pad"><h2 class="H">What do<br>you play?</h2><p class="S">We’ll show you courts and runs for your game.</p></div>
+   <div class="car" id="car">${card('bb','Basket-<br>ball','Runs, 3v3, 1v1','212 courts near you',BALL,courtLines('rgba(216,181,141,.35)'))}${card('pb','Pickle-<br>ball','Open play, doubles, singles','64 courts near you',pball(),pbLines('rgba(156,207,190,.35)'))}</div>
+   <div class="dots"><i class="${S.sport!=='pb'?'on':''}"></i><i class="${S.sport==='pb'?'on':''}"></i></div>
+   <div class="both"><button data-act="both" class="${S.both?'on':''}">${ic('both',14)} I play both</button></div>
+   <div class="cta"><button class="btn" ${S.sport?'':'disabled'} data-go="2">${S.sport?(S.both?'Both · Continue':(S.sport==='bb'?'Basketball':'Pickleball')):'Pick one'} ${ic('arrow',18)}</button></div></div>`;
+}
+function scCourt(){
+  const found=!!S.loc;
+  const pins=found?COURTS.map((c,i)=>`<button class="pin ${S.court===c.id?'sel':''}" data-court="${c.id}" style="left:${c.x}px;top:${c.y}px;animation-delay:${i*120}ms"><span class="bub"><b>${c.on}</b>${c.s}</span><span class="stem"></span></button>`).join(''):'';
+  const me=found?`<span class="me" style="left:430px;top:600px"></span>`:'';
+  const panel = found? '' : `<div class="locPanel">
+      <label class="search">${ic('search',16)}<input id="q" placeholder="Search a city or ZIP" value="${S.q}" autocomplete="off"></label>
+      ${S.q.length>1?`<div class="sugg"><button data-loc="search">Oakland, CA <span>212 courts</span></button><button data-loc="search">Oakland Park, FL <span>18 courts</span></button></div>`:''}
+      <button class="gps" data-loc="gps">${ic('nav',16)} Use my location</button>
+      <span class="dragHint">${ic('hand',14)} Or drag the map to look around</span></div>`;
+  const tx=found?-150+S.mapX:S.mapX, ty=found?-260+S.mapY:S.mapY;
+  return `<div class="app"><div class="mapWrap" id="mapWrap"><div class="mapLayer" id="mapLayer" style="transform:translate(${tx}px,${ty}px)">${MAPSVG}${me}${pins}</div></div><div class="mapFade"></div>
+   <div class="pad" style="position:relative;z-index:10;pointer-events:none"><h2 class="H">Find your<br>court.</h2><p class="S">${found?'Pick the one you’d call home. Numbers are who’s on right now.':'See who’s playing near you right now.'}</p></div>
+   <div class="pad" style="position:relative;z-index:10">${panel}</div>
+   ${found?`<div class="sheetList"><div class="grab"></div>${COURTS.map(c=>`<button class="crow ${S.court===c.id?'sel':''}" data-court="${c.id}"><span class="rd"></span><span class="nm"><b>${c.n}</b><span>${c.d} · next run ${c.nx}</span></span><span class="on">${c.on}<small>on now</small></span></button>`).join('')}
+   <div class="cta" style="padding:12px 0 22px"><button class="btn" ${S.court?'':'disabled'} data-go="3">${S.court?`Make ${court().s} home`:'Pick a court'} ${ic('arrow',18)}</button></div></div>`:''}
+  </div>`;
+}
+function scCrew(){
+  const c=court();
+  return `<div class="crew"><canvas id="cv"></canvas><div class="shade"></div>
+   <div class="pad" style="margin-top:auto;position:relative">
+     <div class="E">${c.n} · ${c.d}</div>
+     <h2 class="H" style="font-size:44px;margin-top:10px">${c.s} has<br>a crew.</h2>
+     <p class="S">${c.home} players call it home. ${c.on} are on right now.</p>
+     <div class="faces"><span>MT</span><span>DR</span><span>KO</span><span>AJ</span><span>LS</span><span class="more">+${c.home-5}</span></div>
+     <div class="stat3"><div><b class="l">${c.on}</b><span>On now</span></div><div><b>23</b><span>Visits this week</span></div><div><b>${c.nx}</b><span>Next run</span></div></div>
+   </div>
+   <div class="cta"><button class="btn" data-go="4">Count me in ${ic('arrow',18)}</button></div></div>`;
+}
+function scHandle(){
+  const v=S.handle.replace(/[^A-Za-z0-9_.]/g,'').slice(0,24);const good=v.length>=3;
+  return `<div class="app"><div class="pad"><h2 class="H">This is you.</h2><p class="S">It’s how players find you and add you. You can change it later.</p>
+   <div class="idcard"><div class="idrow"><span class="av">JH<i>${ic('cam',11,2.5)}</i></span><label class="field"><span>@</span><input id="hd" value="${v}" maxlength="24" aria-label="Username"></label></div>
+   <span class="ok" style="${good?'':'color:var(--loss,#FF3B5C)'}">${good?ic('check',12,3)+' Available':'At least 3 characters'}</span>
+   <div class="meta2"><span>${S.sport==='pb'?'Pickleball':'Basketball'}${S.both?' + Pickleball':''}</span><span>Home: ${court().n}</span></div></div></div>
+   <div class="cta"><button class="btn" ${good?'':'disabled'} data-go="5">Lock it in ${ic('arrow',18)}</button></div></div>`;
+}
+function scVis(){
+  const o=[['private','Private','Default','Players see one more on the count. Not your name.'],['friends','Friends','','Friends see it’s you. Everyone else sees a count.'],['public','Public','','Anyone at your court sees your name and profile.']];
+  const seen = S.vis==='private'?`<div class="seenRow"><span class="av anon">?</span>A player checked in<em>everyone</em></div>`:S.vis==='friends'?`<div class="seenRow"><span class="av">JH</span>@${S.handle} checked in<em>friends</em></div><div class="seenRow"><span class="av anon">?</span>A player checked in<em>everyone else</em></div>`:`<div class="seenRow"><span class="av">JH</span>@${S.handle} checked in<em>everyone</em></div>`;
+  return `<div class="app"><div class="pad"><h2 class="H">Who sees you?</h2><p class="S">You decide who knows you’re on the court. Change it anytime in Settings.</p>
+   <div class="vis">${o.map(([k,n,tag,d])=>`<button class="vopt ${S.vis===k?'sel':''}" data-vis="${k}"><span class="rd"></span><span><b>${n}${tag?` <small>${tag}</small>`:''}</b><p>${d}</p></span></button>`).join('')}</div>
+   <div class="seen"><span class="k">${ic('eye',11)} On ${court().s}’s page you show up as</span>${seen}</div></div>
+   <div class="cta"><button class="btn" data-go="6">Continue ${ic('arrow',18)}</button></div></div>`;
+}
+function scAuto(){
+  const c=court();
+  return `<div class="app"><div class="pad"><h2 class="H">Walk on.<br>You’re in.</h2><p class="S">Get to ${c.s} and you’re on the count. Leave and you’re off. No tapping.</p>
+   <div class="geo" id="geo"><svg viewBox="0 0 340 300" preserveAspectRatio="xMidYMid slice"><rect width="340" height="300" fill="#0E0E12"/>${topo(340,300,200,150,10,5,'rgba(242,242,246,.07)')}${topo(340,300,40,260,6,9,'rgba(242,242,246,.05)')}${streets(340,300,4)}
+     <rect x="176" y="112" width="58" height="40" rx="3" fill="none" stroke="rgba(216,181,141,.5)" stroke-width="1.2"/><path d="M205 112v40M176 132h58" stroke="rgba(216,181,141,.35)" stroke-width="1"/>
+     <circle class="fence" cx="205" cy="132" r="62" fill="rgba(252,76,2,.06)" stroke="#FC4C02" stroke-width="1.6" stroke-dasharray="5 5"/></svg>
+     <svg class="trail" viewBox="0 0 340 300" preserveAspectRatio="xMidYMid slice"><path id="walkPath" d="M24 268 C 70 250, 90 210, 130 196 S 180 160, 205 140" fill="none" stroke="rgba(74,144,255,.5)" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round"/></svg>
+     <span class="walker" id="walker">JH</span>
+     <span class="gchip">${ic('check',13,3)} Checked in at ${c.n}</span>
+     <span class="gcount"><b id="gc">${c.on}</b>on court</span></div>
+   <p class="small">${ic('lock',14)}<span>Location is only used near ${c.n}. You show up as ${S.vis==='private'?'a count, not your name':S.vis==='friends'?'yourself to friends, a count to everyone else':'yourself to everyone'}: the setting you just picked.</span></p></div>
+   <div class="cta"><button class="btn or" data-auto="1">Turn on auto check-in ${ic('arrow',18)}</button><button class="btn ghost" data-auto="0">Not now</button></div></div>`;
+}
+function scAlerts(){
+  const c=court();
+  return `<div class="app"><div class="pad"><div class="E">Last one</div><h2 class="H" style="margin-top:10px">Don’t miss<br>a run.</h2><p class="S">One heads-up when ${c.s} gets busy. Never more than one a day.</p>
+   <div class="lockscreen"><div class="time">5:48</div><div class="date">Friday, October 31</div>
+    <div class="push"><span class="ni">${smallLogo}</span><span class="nt"><b>LocalCheck <span>now</span></b>${c.s} is filling up. 8 on, run at 6:30.</span></div>
+    <div class="push"><span class="ni">${smallLogo}</span><span class="nt"><b>LocalCheck <span>Tue</span></b>3 friends are going to ${c.s} tonight.</span></div></div></div>
+   <div class="cta"><button class="btn or" data-alerts="1">Allow notifications ${ic('arrow',18)}</button><button class="btn ghost" data-alerts="0">Not now</button></div></div>`;
+}
+function scHome(){
+  const c=court();const days=['M','T','W','T','F','S','S'];const h=[18,30,22,40,64,56,34];
+  return `<div class="home"><div class="hHead">${markSVG(8,-1)}<b>${c.n}</b></div>
+   <div class="celebrate">${ic('check',16,3)}<span><b>You’re in.</b> Tonight’s run is at 6.</span></div>
+   <div class="next"><span class="k"><i></i>Next run · tonight</span><h4>6:00 PM · Full court</h4><span class="sub">${S.joined?8:7} going · ${c.on} on court now</span>
+    <div class="faces"><span>MT</span><span>DR</span><span>KO</span><span>AJ</span>${S.joined?'<span style="background:var(--accent);color:#fff">JH</span>':''}<span class="more" style="background:var(--tile);color:var(--ink-soft)">+3</span></div>
+    <div class="row2"><button class="btn ${S.joined?'joined':''}" data-act="join">${S.joined?ic('check',14,3)+'&nbsp;You’re in':'I’m in'}</button><button class="btn line">Set my time</button></div></div>
+   <div class="week"><div class="k"><span>This week at ${c.s}</span><span>23 visits</span></div><div class="bars">${h.map((v,i)=>`<div class="${i===4?'today':''}"><i class="${v>50?'hot':''}" style="height:${v*0.7}px"></i><span>${days[i]}</span></div>`).join('')}</div></div>
+   <div class="firstwk"><div class="top2"><b>Your first week</b><span>${S.joined?2:1} of 4</span></div><div class="pbar"><i style="width:${S.joined?50:25}%"></i></div>
+    <div class="fw d"><span class="cb">${ic('check',12,3)}</span><span class="tx">Set up your court</span></div>
+    <div class="fw ${S.joined?'d':''}"><span class="cb">${S.joined?ic('check',12,3):''}</span><span class="tx">Join a run<small>Tonight at 6</small></span></div>
+    <div class="fw"><span class="cb"></span><span class="tx">Check in for the first time</span></div>
+    <div class="fw"><span class="cb"></span><span class="tx">Log your first game<small>Starts your record at ${c.s}</small></span></div></div>
+  </div>`;
+}
+const RENDER={welcome:scWelcome,sport:scSport,court:scCourt,crew:scCrew,handle:scHandle,vis:scVis,auto:scAuto,alerts:scAlerts,home:scHome};
+
+function render(){
+  clearT();autofill(step);const sc=SCREENS[step];
+  const hdr=(sc.id==='welcome'||sc.id==='home')?'':header(sc);
+  screen.innerHTML=status+(sc.id==='welcome'||sc.id==='crew'?'':hdr)+RENDER[sc.id]()+'<span class="ex">EXAMPLE DATA</span>';
+  if(sc.id==='crew') screen.querySelector('.status').insertAdjacentHTML('afterend',hdr.replace('class="hdr"','class="hdr" style="position:absolute;top:46px;left:0;right:0"'));
+  after(sc.id);notes();
+}
+function after(id){
+  if(id==='welcome'||id==='crew') drawCourt(id==='crew');
+  if(id==='welcome' && !S._settled){timers.push(setTimeout(()=>{S._settled=true;const m=$('bigMark');if(m)m.classList.add('solid');},2600));}
+  if(id==='sport'){const car=$('car');car.addEventListener('scroll',()=>{const i=Math.round(car.scrollLeft/248);screen.querySelectorAll('.dots i').forEach((d,k)=>d.classList.toggle('on',k===i));},{passive:true});if(S.sport==='pb')car.scrollLeft=248;}
+  if(id==='court') mapDrag();
+  if(id==='court'&&!S.loc){const q=$('q');q.addEventListener('input',e=>{S.q=e.target.value;const pos=q.selectionStart;render();const n=$('q');n.focus();n.setSelectionRange(pos,pos);});}
+  if(id==='handle'){const h=$('hd');h.addEventListener('input',e=>{S.handle=e.target.value.toUpperCase();const pos=h.selectionStart;render();const n=$('hd');n.focus();n.setSelectionRange(pos,pos);});}
+  if(id==='auto') walk();
+  if(id==='home' && !S._lit){S._lit=true;}
+}
+function drawCourt(crew){
+  const cv=$('cv');if(!cv)return;const r=cv.getBoundingClientRect();const dpr=window.devicePixelRatio||1;cv.width=r.width*dpr;cv.height=r.height*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
+  const W=r.width,H=r.height;g.fillStyle='#0D0D10';g.fillRect(0,0,W,H);
+  // floodlight cones
+  const lights=crew?[.18,.5,.82]:[.3,.7];
+  lights.forEach((lx,i)=>{const x=W*lx;const grd=g.createRadialGradient(x,-10,4,x,H*.45,H*.7);grd.addColorStop(0,'rgba(255,236,214,.38)');grd.addColorStop(.35,'rgba(255,200,160,.10)');grd.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=grd;g.beginPath();g.moveTo(x-8,0);g.lineTo(x+W*.42,H*.85);g.lineTo(x-W*.42,H*.85);g.closePath();g.fill();g.fillStyle='#FFF4EA';g.shadowColor='rgba(255,220,190,.9)';g.shadowBlur=18;g.fillRect(x-14,8,28,6);g.shadowBlur=0;});
+  // court in perspective
+  const top=H*.30,bot=H*.78,tl=W*.28,tr=W*.72,bl=-W*.1,br=W*1.1;
+  const P=(u,v)=>[tl+(bl-tl)*v+((tr+(br-tr)*v)-(tl+(bl-tl)*v))*u, top+(bot-top)*v];
+  g.strokeStyle=crew?'rgba(216,181,141,.55)':'rgba(242,242,246,.28)';g.lineWidth=1.3;
+  const line=(pts)=>{g.beginPath();pts.forEach((p,i)=>{const [x,y]=P(p[0],p[1]);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();};
+  line([[0,0],[1,0],[1,1],[0,1],[0,0]]);line([[0,.5],[1,.5]]);line([[.36,0],[.36,.2],[.64,.2],[.64,0]]);line([[.36,1],[.36,.8],[.64,.8],[.64,1]]);
+  g.beginPath();for(let a=0;a<=40;a++){const t=a/40*Math.PI*2;const [x,y]=P(.5+Math.cos(t)*.08,.5+Math.sin(t)*.06);a?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
+  // arcs
+  [[0,1],[1,-1]].forEach(([v0,dir])=>{g.beginPath();for(let a=0;a<=30;a++){const t=a/30*Math.PI;const [x,y]=P(.5+Math.cos(t)*.3,v0+dir*Math.sin(t)*.28);a?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();});
+  if(crew){ // player dots
+    const R=rng(42);for(let i=0;i<6;i++){const [x,y]=P(.2+R()*.6,.25+R()*.55);g.fillStyle='rgba(252,76,2,.95)';g.beginPath();g.arc(x,y,4,0,7);g.fill();g.fillStyle='rgba(252,76,2,.2)';g.beginPath();g.arc(x,y,11,0,7);g.fill();}
+  }
+}
+function mapDrag(){
+  const wrap=$('mapWrap'),layer=$('mapLayer');if(!wrap)return;let sx,sy,ox,oy,drag=false,moved=false;
+  wrap.addEventListener('pointerdown',e=>{if(e.target.closest('.pin'))return;drag=true;moved=false;sx=e.clientX;sy=e.clientY;const m=layer.style.transform.match(/-?\d+(\.\d+)?/g)||[0,0];ox=+m[0];oy=+m[1];layer.classList.add('drag');wrap.setPointerCapture(e.pointerId);});
+  wrap.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;layer.style.transform=`translate(${Math.max(-400,Math.min(150,ox+dx))}px,${Math.max(-800,Math.min(150,oy+dy))}px)`;});
+  wrap.addEventListener('pointerup',()=>{if(!drag)return;drag=false;layer.classList.remove('drag');if(moved){const m=layer.style.transform.match(/-?\d+(\.\d+)?/g);if(!S.loc){S.loc='map';S.mapX=+m[0]+150;S.mapY=+m[1]+260;render();}else{S.mapX=+m[0]+150;S.mapY=+m[1]+260;}}});
+}
+function walk(){
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const geo=$('geo'),w=$('walker'),path=$('walkPath'),gc=$('gc');if(!geo)return;const base=court().on;
+  const len=path.getTotalLength();const svgEl=path.ownerSVGElement;
+  const place=(t)=>{const p=path.getPointAtLength(len*t);const m=path.getScreenCTM();const r=geo.getBoundingClientRect();const pt=svgEl.createSVGPoint();pt.x=p.x;pt.y=p.y;const s=pt.matrixTransform(m);w.style.left=(s.x-r.left)+'px';w.style.top=(s.y-r.top)+'px';const inside=Math.hypot(p.x-205,p.y-132)<62;geo.classList.toggle('in',inside);gc.textContent=inside?base+1:base;};
+  if(reduce){place(1);return;}
+  let t0=null;const D=5200;
+  const tick=(ts)=>{if(!document.body.contains(geo))return;if(t0===null)t0=ts;let k=((ts-t0)%D)/D;let t=k<.6?easeInOut(k/.6):k<.85?1:1-easeInOut((k-.85)/.15);place(t);timers.push(requestAnimationFrame(tick));};
+  timers.push(requestAnimationFrame(tick));
+}
+const easeInOut=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+
+function go(n){step=Math.max(0,Math.min(SCREENS.length-1,n));render();}
+screen.addEventListener('click',e=>{
+  const b=e.target.closest('button,[data-act]');if(!b)return;
+  if(b.dataset.act==='back'){go(step-1);return;}
+  if(b.dataset.go){go(+b.dataset.go);return;}
+  if(b.dataset.sport){const k=b.dataset.sport;S.sport=k;b.classList.add('pop');render();const card=screen.querySelector(`.sport.${k}`);card.classList.add('pop');const car=$('car');car.scrollTo({left:k==='pb'?248:0,behavior:'smooth'});return;}
+  if(b.dataset.act==='both'){S.both=!S.both;if(!S.sport)S.sport='bb';render();return;}
+  if(b.dataset.loc){S.loc=b.dataset.loc;S.mapX=0;S.mapY=0;render();return;}
+  if(b.dataset.court){S.court=b.dataset.court;render();return;}
+  if(b.dataset.vis){S.vis=b.dataset.vis;render();return;}
+  if(b.dataset.auto){S.auto=b.dataset.auto==='1';go(7);return;}
+  if(b.dataset.alerts){S.alerts=b.dataset.alerts==='1';flashMark();return;}
+  if(b.dataset.act==='join'){S.joined=!S.joined;render();return;}
+});
+screen.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='q'&&S.q.length>1){S.loc='search';render();}});
+function flashMark(){ // fill final arm, flash all corners orange, then Home
+  const m=screen.querySelector('.hdr .mark');if(m){m.querySelectorAll('rect').forEach(r=>{r.classList.add('on');r.classList.add('fresh')});}
+  timers.push(setTimeout(()=>go(8),650));
+}
+
+/* ---- notes ---- */
+function notes(){
+  const sc=SCREENS[step],n=NOTES[sc.id];
+  $('nT').textContent=sc.t;
+  $('nC').textContent=sc.ch===4?'Done · 4 of 4 corners':`Chapter ${sc.ch+1} of 4 · ${CHAP[sc.ch]} · ${sc.arms}/8 arms lit`;
+  $('nB').innerHTML=n.b.map((x,i)=>`<span class="bchip ${/progress|focus|tap|Pre-filled/i.test(x)?'gg':''}">${x}</span>`).join('');
+  $('nP').textContent=n.p;$('nF').innerHTML=n.f;
+  $('count').textContent=`${step+1} / ${SCREENS.length}`;
+  let html='',lastCh=-1;SCREENS.forEach((x,i)=>{if(x.ch!==lastCh){lastCh=x.ch;html+=`<li class="chapter"><span></span><span class="t">${x.ch<4?`Corner ${x.ch+1} · ${CHAP[x.ch]}`:'In the app'}</span><span></span></li>`;}html+=`<li class="${i===step?'cur':''}" data-jump="${i}" tabindex="0"><span class="i">${String(i+1).padStart(2,'0')}</span><span class="t">${x.t}</span><span class="f">${x.f}</span></li>`;});
+  $('steps').innerHTML=html;
+}
+$('steps').addEventListener('click',e=>{const li=e.target.closest('[data-jump]');if(li)jump(+li.dataset.jump);});
+$('steps').addEventListener('keydown',e=>{if(e.key==='Enter'){const li=e.target.closest('[data-jump]');if(li)jump(+li.dataset.jump);}});
+function jump(i){if(i<=2){S.loc=null;S.court=null;S.mapX=0;S.mapY=0;}if(i<=1)S.sport=null;if(i<=6)S.auto=null;if(i<=7)S.alerts=null;if(i<8)S.joined=false;go(i);}
+$('prev').onclick=()=>jump(Math.max(0,step-1));
+$('next').onclick=()=>jump(Math.min(SCREENS.length-1,step+1));
+$('reset').onclick=()=>{fresh();go(0);};
+$('checks').innerHTML=CHECKS.map(([c,a])=>`<div>${ic('check',16,3)}<span><q>${c}</q><br><b>${a}</b></span></div>`).join('');
+render();
+})();
+</script>
+
+</body></html>
