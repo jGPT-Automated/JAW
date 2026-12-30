@@ -1,0 +1,276 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>LocalCheck Tier System</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Oswald:wght@500;600;700&display=swap">
+<style>
+/* Layout: the argument first (how a tier behaves for a real player), then the four places a tier shows up in Expo, then the decisions. Values are Expo's own tokens plus the LCv5 tier colors. */
+:root{
+  color-scheme:dark;
+  --bg:#0d0d10; --surface:#17171c; --high:#1f1f25; --border:#27272d; --border2:#34343e; --line:rgba(242,242,246,.075);
+  --ink:#f2f2f6; --sub:#d1d1d9; --muted:#9a9aa7; --dim:#777783; --orange:#fc4c02;
+  --win:#00e87a; --loss:#ff3b5c;
+  --display:'Oswald','Arial Narrow',sans-serif; --body:'Inter',system-ui,-apple-system,sans-serif;
+  --open:#657067; --open-ink:#97a49a; --open-rgb:101,112,103;
+  --contender:#8490a4; --contender-ink:#b3bccb; --contender-rgb:132,144,164;
+  --elite:#c8a24b; --elite-ink:#e6cd8e; --elite-rgb:200,162,75;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.5;margin:0;
+  padding-block:32px 72px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:960px;margin:0 auto;display:flex;flex-direction:column;gap:52px}
+h1,h2,h3{font-family:var(--display);text-transform:uppercase;font-weight:600;margin:0;text-wrap:balance}
+h1{font-size:40px;line-height:1}
+h1 i{color:var(--orange);font-style:normal}
+h2{font-size:22px;letter-spacing:.03em}
+h3{font-size:15px;letter-spacing:.04em;color:var(--sub);font-weight:500}
+p{margin:0;max-width:66ch;color:var(--sub)}
+.lab{font-weight:800;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+section{display:flex;flex-direction:column;gap:16px}
+.lede{font-size:16px;color:var(--ink);max-width:60ch}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:start}
+.cap{font-size:12.5px;color:var(--muted);max-width:66ch}
+.box{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;min-width:0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--ink);background:var(--high);padding:1px 5px;border-radius:4px}
+ul,ol{margin:0;padding-left:18px;color:var(--sub);display:flex;flex-direction:column;gap:7px;max-width:70ch}
+li b{color:var(--ink)}
+.t-open{--ring:var(--open);--ink-t:var(--open-ink);--rgb:var(--open-rgb)}
+.t-contender{--ring:var(--contender);--ink-t:var(--contender-ink);--rgb:var(--contender-rgb)}
+.t-elite{--ring:var(--elite);--ink-t:var(--elite-ink);--rgb:var(--elite-rgb)}
+.t-none{--ring:rgba(242,242,246,.2);--ink-t:var(--muted);--rgb:242,242,246}
+
+/* scenario table */
+.tbl{overflow-x:auto;border:1px solid var(--border);border-radius:16px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:0;font-size:13px;font-variant-numeric:tabular-nums}
+th{font-weight:800;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:left;padding:11px 10px;border-bottom:1px solid var(--line)}
+td{padding:10px 10px;border-bottom:1px solid var(--line);color:var(--sub)}
+tr:last-child td{border-bottom:0}
+td.w{color:var(--win);font-weight:700} td.l{color:var(--loss);font-weight:700}
+td.tier{font-weight:800;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase}
+tr.cross td{background:rgba(var(--rgb),.09)}
+.cross-note{color:var(--ink-t);font-weight:600}
+
+/* ladder */
+.ladder{display:grid;grid-template-columns:1fr 1.7fr 1.1fr;gap:6px}
+.band{border-radius:14px;padding:14px;border:1px solid rgba(var(--rgb),.4);background:radial-gradient(90% 120% at 100% 0%,rgba(var(--rgb),.16),transparent 70%),var(--surface);display:flex;flex-direction:column;gap:6px;min-width:0}
+.band b{font-family:var(--display);font-weight:600;font-size:22px;text-transform:uppercase;color:var(--ink-t);line-height:1}
+.band .r{font-family:var(--display);font-weight:500;font-size:15px;color:var(--sub)}
+.band small{font-size:11.5px;color:var(--muted);line-height:1.4}
+.axis{display:grid;grid-template-columns:1fr 1.7fr 1.1fr;gap:6px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.axis span:nth-child(2){text-align:left}
+@media(max-width:560px){.ladder,.axis{grid-template-columns:1fr}}
+
+/* avatars */
+.av{flex:none;display:flex;align-items:center;justify-content:center;background:var(--high);color:var(--ink);font-family:var(--display);font-weight:600;border:var(--bw,1px) solid var(--ring);box-sizing:border-box}
+.av.r{width:40px;height:40px;border-radius:7px;font-size:14px;--bw:2px}
+.av.h{width:72px;height:72px;border-radius:13px;font-size:24px;--bw:3px}
+.av.n{--ring:var(--border2);--bw:1px}
+.avset{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end}
+.avset>div{display:flex;flex-direction:column;align-items:center;gap:8px}
+.avset .lab{font-size:9px}
+
+/* rows */
+.rows{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:22px 40px minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .rk{font-family:var(--display);font-weight:600;font-size:15px;color:var(--muted);text-align:center}
+.row .nm{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .tl{font-weight:800;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-t);margin-top:2px}
+.row .el{font-family:var(--display);font-weight:600;font-size:22px;line-height:1}
+.row .el small{display:block;font-family:var(--body);font-weight:800;font-size:8px;letter-spacing:.12em;color:var(--muted);text-align:right;margin-top:3px}
+.row.me{background:rgba(252,76,2,.08);margin:0 -16px;padding-inline:16px}
+.row.nr .el{color:var(--muted)}
+
+/* profile box */
+.pbox{position:relative;overflow:hidden;border-radius:16px;border:1px solid rgba(var(--rgb),.4);background:var(--surface)}
+.pbox::before{content:"";position:absolute;inset:0;background:radial-gradient(80% 90% at 100% 0%,rgba(var(--rgb),.14),transparent 65%);pointer-events:none}
+.pbox .hd{position:relative;display:flex;align-items:center;gap:14px;padding:16px 16px 14px}
+.pbox .who{min-width:0;flex:1;display:flex;flex-direction:column;gap:5px}
+.pbox .name{font-family:var(--display);font-weight:600;font-size:22px;line-height:1;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbox .tl{font-weight:800;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-t)}
+.pbox .sub{font-weight:550;font-size:11.5px;color:var(--muted)}
+.pbox .elo{text-align:right;flex:none}
+.pbox .elo b{display:block;font-family:var(--display);font-weight:600;font-size:30px;line-height:1}
+.pbox .elo small{display:block;font-weight:800;font-size:8px;letter-spacing:.12em;color:var(--muted);margin-top:4px}
+.pbox .elo em{display:block;font-style:normal;font-weight:700;font-size:11px;margin-top:3px}
+.pbox .strip{position:relative;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);background:rgba(12,12,15,.38)}
+.pbox .strip div{padding:11px 0;display:flex;flex-direction:column;align-items:center;gap:4px;border-left:1px solid var(--line)}
+.pbox .strip div:first-child{border-left:0}
+.pbox .strip b{font-family:var(--display);font-weight:600;font-size:19px;line-height:1}
+.pbox .strip span{font-weight:800;font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.pbox .next{position:relative;padding:10px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.pbox .next b{color:var(--ink-t);font-weight:700}
+
+/* result card */
+.res{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;padding:20px 16px}
+.res .nums{font-family:var(--display);font-weight:600;font-size:34px;display:flex;align-items:baseline;gap:10px;font-variant-numeric:tabular-nums}
+.res .nums s{font-size:20px;color:var(--dim);text-decoration:none}
+.res .nums em{font-style:normal;font-size:15px}
+.res .now{font-weight:800;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-t)}
+@media(max-width:420px){h1{font-size:32px}}
+</style>
+
+<div class="wrap">
+
+<header style="display:flex;flex-direction:column;gap:12px">
+  <span class="lab">Expo app · tier, ELO and profile boxes · revised</span>
+  <h1>Tier system<i>.</i></h1>
+  <p class="lede">A tier is a name for a range of ELO. It moves up and down with the number, so nothing about it is progress. This version designs for what a player sees at each moment, and cuts everything that did not earn its place.</p>
+</header>
+
+<section>
+  <span class="lab">1 · What a tier is</span>
+  <h2>It follows the number, both ways</h2>
+  <p>Everyone starts at 1200, and ELO only moves points between players, so the average player stays near 1200. That one fact sets the bands. Expo today puts Silver at 1500, which almost nobody will reach. A player's tier is a plain function of their ELO. No hidden state, so every screen shows the same tier for the same player.</p>
+  <div class="grid">
+    <div class="box" style="padding:0"><div class="tbl" style="border:0"><table>
+      <thead><tr><th colspan="5">A new player, first five games</th></tr><tr><th>Game</th><th>Result</th><th>ELO</th><th>Games rated</th><th>Tier</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td class="w">Win +16</td><td>1216</td><td>1 of 5</td><td class="tier" style="color:var(--muted)">Unranked</td></tr>
+        <tr><td>2</td><td class="w">Win +15</td><td>1231</td><td>2 of 5</td><td class="tier" style="color:var(--muted)">Unranked</td></tr>
+        <tr><td>3</td><td class="l">Loss −16</td><td>1215</td><td>3 of 5</td><td class="tier" style="color:var(--muted)">Unranked</td></tr>
+        <tr><td>4</td><td class="l">Loss −15</td><td>1200</td><td>4 of 5</td><td class="tier" style="color:var(--muted)">Unranked</td></tr>
+        <tr class="t-contender cross"><td>5</td><td class="w">Win +16</td><td>1216</td><td>5 of 5</td><td class="tier" style="color:var(--ink-t)">Contender</td></tr>
+      </tbody></table></div></div>
+    <div class="box" style="padding:0"><div class="tbl" style="border:0"><table>
+      <thead><tr><th colspan="4">Later, around a band edge</th></tr><tr><th>Game</th><th>Result</th><th>ELO</th><th>Tier</th></tr></thead>
+      <tbody>
+        <tr class="t-contender"><td>Start</td><td></td><td>1158</td><td class="tier" style="color:var(--ink-t)">Contender</td></tr>
+        <tr class="t-open cross"><td>+1</td><td class="l">Loss −16</td><td>1142</td><td class="tier" style="color:var(--ink-t)">Open <span class="cross-note">· dropped</span></td></tr>
+        <tr class="t-contender cross"><td>+2</td><td class="w">Win +16</td><td>1158</td><td class="tier" style="color:var(--ink-t)">Contender <span class="cross-note">· back</span></td></tr>
+      </tbody></table></div></div>
+  </div>
+  <ul>
+    <li><b>New players are Unranked for 5 rated games.</b> One result tells you nothing. Calling someone "Bronze" after one loss is the StreetFC complaint (a low starting label locked people out). The ELO number still shows from game one; only the tier waits. This needs no server change: games played is wins plus losses, which Expo already reads.</li>
+    <li><b>A tier can drop, and that is fine.</b> I tried a 25-point hold to stop flicker. It needs stored state and makes two screens able to disagree, so I removed it. The number and the label always match.</li>
+    <li><b>Where you land.</b> Most players finish placement near 1200, in the middle band. That is the point: the middle tier is the normal one.</li>
+  </ul>
+</section>
+
+<section>
+  <span class="lab">2 · Bands and colors</span>
+  <h2>Three tiers</h2>
+  <div class="ladder">
+    <div class="band t-open"><b>Open</b><span class="r">Under 1150</span><small>Newer or still learning. Quiet sage, so it never reads as a penalty.</small></div>
+    <div class="band t-contender"><b>Contender</b><span class="r">1150 to 1299</span><small>The regulars. About half the players.</small></div>
+    <div class="band t-elite"><b>Elite</b><span class="r">1300 and up</span><small>Top of the pool, roughly the top sixth.</small></div>
+  </div>
+  <p class="cap">Colors are LCv5's tier tokens. Open <code>#657067</code> and Contender <code>#8490a4</code> carry over unchanged. Elite changes from bronze <code>#ba8653</code> to gold <code>#c8a24b</code>: players already read bronze, silver, gold as low to high, so a bronze top tier reads as third place. Ring contrast on the card surface is 3.4, 5.5 and 7.3, so the order is visible in brightness too, not only hue. Band edges assume a spread of about 100 points; once there are real players I will check the split against live data before these numbers ship.</p>
+  <p class="cap">Dropped from the first proposal: a fourth "Legend" tier, notch pips, a top-5 avatar fill, the 25-point hold, inactivity dimming, and the "tier progress" bar. None of them answered a question a player has.</p>
+</section>
+
+<section>
+  <span class="lab">3 · Avatars</span>
+  <h2>Two sizes, and one rule for the ring</h2>
+  <p>Expo draws <code>PlayerAvatar</code> at 24, 30, 34, 40, 42, 44, 60 and 64 points, plus three sizes set from constants in the score cards. That is eleven sizes for one object. The proposal is two.</p>
+  <div class="grid">
+    <div class="box"><h3 style="margin-bottom:12px">Row · 40</h3>
+      <div class="avset">
+        <div class="t-open"><div class="av r">EP</div><span class="lab">Open</span></div>
+        <div class="t-contender"><div class="av r">JD</div><span class="lab">Contender</span></div>
+        <div class="t-elite"><div class="av r">MR</div><span class="lab">Elite</span></div>
+        <div class="t-none"><div class="av r n">KO</div><span class="lab">Unranked</span></div>
+      </div>
+      <p class="cap" style="margin-top:12px">Everywhere a person appears in a list: leaderboard, court players, run roster, challenge, game logging, feed, inbox. Replaces 30, 34, 40, 42 and 44.</p></div>
+    <div class="box"><h3 style="margin-bottom:12px">Profile · 72</h3>
+      <div class="avset">
+        <div class="t-open"><div class="av h">EP</div><span class="lab">Open</span></div>
+        <div class="t-contender"><div class="av h">JD</div><span class="lab">Contender</span></div>
+        <div class="t-elite"><div class="av h">MR</div><span class="lab">Elite</span></div>
+      </div>
+      <p class="cap" style="margin-top:12px">The profile box on Me and on another player's page, and the head-to-head face-off. Replaces 60, 64 and the score-card constants.</p></div>
+  </div>
+  <p><b style="color:var(--ink)">The ring rule: show the tier ring only where the player's ELO is also on screen.</b> Leaderboard, court players, run roster, profile, challenge opponent. In the feed, inbox, blocked users and settings the avatar stays neutral, because skill is not why you are looking at it. Orange leaves the avatar border; it is currently used there for "ranked" and "highlight", which is two meanings on one border. Orange stays for live and for you.</p>
+  <p class="cap">One exception to two sizes: the 24-point overlapping stack ("who is going"). It is a different component, a ring would be unreadable at that size, and it stays neutral.</p>
+</section>
+
+<section>
+  <span class="lab">4 · Where a tier shows</span>
+  <h2>The profile box, own and other players</h2>
+  <p>Me and the other-player page use the same box. Today they differ: Me shows Wins, Losses, Check-ins and the player page shows Record, Games, Check-ins. Both become Wins, Losses, Check-ins. The box takes LCv5's look: tier-colored edge, a soft tier wash from the top right, and the stat strip inside the card. ELO stays large on the right because it is the number a visitor wants first.</p>
+  <div class="grid">
+    <div><div class="pbox t-contender">
+      <div class="hd"><div class="av h" style="--ring:var(--contender)">JD</div>
+        <div class="who"><span class="name">Jordan D.</span><span class="tl">Contender</span><span class="sub">Rancho Park</span></div>
+        <div class="elo"><b>1176</b><small>ELO</small><em style="color:var(--win)">+14</em></div></div>
+      <div class="strip"><div><b>24</b><span>Wins</span></div><div><b>6</b><span>Losses</span></div><div><b>46</b><span>Check-ins</span></div></div>
+      <div class="next"><b>124</b> to Elite</div></div>
+      <p class="cap" style="margin-top:8px">Your own profile, Contender. The last line shows only on your own box: points to the next tier, as plain text. About eight wins. No bar, because nothing is filling.</p></div>
+    <div><div class="pbox t-elite">
+      <div class="hd"><div class="av h" style="--ring:var(--elite)">MR</div>
+        <div class="who"><span class="name">Marcus R.</span><span class="tl">Elite</span><span class="sub">Rancho Park</span></div>
+        <div class="elo"><b>1342</b><small>ELO</small></div></div>
+      <div class="strip"><div><b>38</b><span>Wins</span></div><div><b>12</b><span>Losses</span></div><div><b>52</b><span>Check-ins</span></div></div></div>
+      <p class="cap" style="margin-top:8px">Another player's page, Elite. Same box, no next-tier line.</p></div>
+    <div><div class="pbox t-open">
+      <div class="hd"><div class="av h" style="--ring:var(--open)">EP</div>
+        <div class="who"><span class="name">Eli P.</span><span class="tl">Open</span><span class="sub">Rancho Park</span></div>
+        <div class="elo"><b>1092</b><small>ELO</small></div></div>
+      <div class="strip"><div><b>12</b><span>Wins</span></div><div><b>9</b><span>Losses</span></div><div><b>31</b><span>Check-ins</span></div></div></div>
+      <p class="cap" style="margin-top:8px">Open. Quiet on purpose; it is where many players start out.</p></div>
+    <div><div class="pbox t-none">
+      <div class="hd"><div class="av h n">KO</div>
+        <div class="who"><span class="name">Kofi O.</span><span class="tl">Unranked</span><span class="sub">Rancho Park</span></div>
+        <div class="elo"><b>1216</b><small>ELO</small></div></div>
+      <div class="strip"><div><b>3</b><span>Wins</span></div><div><b>1</b><span>Losses</span></div><div><b>6</b><span>Check-ins</span></div></div>
+      <div class="next">4 of 5 rated games to get a tier</div></div>
+      <p class="cap" style="margin-top:8px">First five games. Neutral ring and wash. This is the only count that rises, so it is the only one written as "x of 5".</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Rows: leaderboard and court players</h2>
+  <p>Same row in both places, built for a 24-character name and a four-digit ELO. Rank, avatar with tier ring, name over tier label, ELO on the right. Rows are ordered by ELO as they are today. Today the label slot shows FOUNDER or STARTER in place of the tier, which hides the tier for those players. The Founder print on the avatar already marks them, so the slot should always say the tier.</p>
+  <div class="grid">
+    <div class="box"><div class="rows">
+      <div class="row t-elite"><span class="rk">1</span><div class="av r">MR</div><div style="min-width:0"><div class="nm">Marcus R.</div><div class="tl">Elite</div></div><div class="el">1342<small>ELO</small></div></div>
+      <div class="row t-elite"><span class="rk">2</span><div class="av r">SK</div><div style="min-width:0"><div class="nm">Sam K.</div><div class="tl">Elite</div></div><div class="el">1310<small>ELO</small></div></div>
+      <div class="row t-contender"><span class="rk">3</span><div class="av r">DW</div><div style="min-width:0"><div class="nm">Dre W.</div><div class="tl">Contender</div></div><div class="el">1288<small>ELO</small></div></div>
+      <div class="row t-contender me"><span class="rk">7</span><div class="av r">JD</div><div style="min-width:0"><div class="nm">You</div><div class="tl">Contender</div></div><div class="el">1176<small>ELO</small></div></div>
+      <div class="row t-open"><span class="rk">14</span><div class="av r">EP</div><div style="min-width:0"><div class="nm">Eli P.</div><div class="tl">Open</div></div><div class="el">1092<small>ELO</small></div></div>
+      <div class="row t-none nr"><span class="rk">–</span><div class="av r n">KO</div><div style="min-width:0"><div class="nm">Kofi O.</div><div class="tl">Unranked</div></div><div class="el">1216<small>ELO</small></div></div>
+    </div></div>
+    <div class="box"><h3 style="margin-bottom:8px">What this fixes</h3><ul>
+      <li>Skim a list and see who is strong without reading numbers.</li>
+      <li>Orange is only for "you", so it stays meaningful.</li>
+      <li>Unranked players are marked and sorted below ranked ones. Their ELO is still shown. Whether to list them at all is your call below.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>The moment a tier changes</h2>
+  <p>Winning or losing is where the system means something. The game result already shows ELO before and after. The one addition: when a confirmed game moves you across a band, one line names the new tier. A drop is stated plainly with no celebration or warning.</p>
+  <div class="grid">
+    <div class="box t-elite"><div class="res"><span class="lab">Win · confirmed</span><div class="nums"><s>1296</s><span>1312</span><em style="color:var(--win)">+16</em></div><span class="now">Now Elite</span></div></div>
+    <div class="box t-open"><div class="res"><span class="lab">Loss · confirmed</span><div class="nums"><s>1158</s><span>1142</span><em style="color:var(--loss)">−16</em></div><span class="now">Now Open</span></div></div>
+  </div>
+</section>
+
+<section>
+  <span class="lab">5 · Decisions I need</span>
+  <h2>Your call</h2>
+  <ol>
+    <li><b>Three tiers named Open, Contender, Elite.</b> This replaces Bronze, Silver, Gold, Platinum in every screen and in the account labels. New wording needs your sign-off per AGENTS.md.</li>
+    <li><b>Unranked for the first 5 rated games.</b> Is five right? Fewer feels fast; more makes new players wait. Can be changed later without redesign.</li>
+    <li><b>Leaderboard and unranked players.</b> Show them below the ranked list, or leave them off until they have a tier?</li>
+    <li><b>Founder and Starter.</b> The tier always takes the label slot, and the avatar print keeps marking them. Alternative: "Founder · Contender" which is wider.</li>
+    <li><b>Band numbers.</b> 1150 and 1300 come from reasoning about a pool centred on 1200. I would like to read the real ELO spread from Supabase (counts per band only, no names) before locking them. OK to do that?</li>
+  </ol>
+</section>
+
+<section>
+  <span class="lab">6 · Expo files this touches</span>
+  <ul>
+    <li><code>constants/colors.ts</code>: replace <code>Colors.tier</code> (platinum, gold, silver, bronze) with open, contender, elite; each has ring, ink, wash, edge.</li>
+    <li><code>constants/data.ts</code>: <code>getEloTier(elo, gamesPlayed)</code> with the new bands and Unranked; <code>EloTier</code> type; <code>getTierColor</code>; <code>playerRankLabel</code> stops preferring Founder and Starter.</li>
+    <li><code>components/PlayerAvatar.tsx</code>: two sizes, <code>tier</code> prop drives the ring, orange border removed. Callers move from raw sizes to <code>row</code> or <code>profile</code>.</li>
+    <li><code>components/ui/ProfileHero.tsx</code> and <code>ProfileStats.tsx</code>: one box with the wash, tier label, ELO at right, strip inside; used by <code>app/(tabs)/elo.tsx</code> and <code>app/player/[id].tsx</code>.</li>
+    <li><code>app/(tabs)/compete.tsx</code>, <code>components/court/CourtPlayersPanel.tsx</code>, <code>PlayerSummaryRow.tsx</code>: the shared row. Remove the local <code>TIER_COLORS</code> in <code>app/(tabs)/feed.tsx</code>.</li>
+    <li><code>components/match/ScoreCard.tsx</code> and the game result: the "Now Elite" line.</li>
+    <li><code>docs/product/DESIGN.md</code>, <code>docs/CURRENT_STATE.md</code>, <code>docs/FEEDBACK_TRACKER.md</code>: updated with the change. Nothing is built until you approve this page.</li>
+  </ul>
+</section>
+
+</div>
+
+</body></html>

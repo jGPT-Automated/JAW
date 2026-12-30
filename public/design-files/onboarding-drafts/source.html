@@ -1,0 +1,860 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>LocalCheck Onboarding Drafts</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: one stage per variant, a live phone beside the mechanic notes for the screen it shows; comparison and decisions below.
+   Deliberately dark-only: this is LocalCheck's own canvas (constants/colors.ts). */
+:root{
+  color-scheme:dark;
+  --bg:#0D0D10; --surface:#17171C; --surface-hi:#1F1F25; --tile:#24242C; --sheet:#121216;
+  --border:#27272D; --hair:rgba(242,242,246,.075); --hair-chrome:rgba(242,242,246,.16); --dashed:rgba(242,242,246,.18);
+  --text:#F2F2F6; --text-2:#9C9CA6; --muted:#8A8A96; --ink-soft:#D1D1D9;
+  --accent:#FC4C02; --accent-dim:rgba(252,76,2,.12); --accent-border:rgba(252,76,2,.42); --accent-glow:rgba(252,76,2,.38); --live-ink:#FF7B4B;
+  --win:#00E87A; --bball:#D8B58D; --bball-trace:rgba(216,181,141,.30); --pickle:#9CCFBE;
+  --display:"Oswald","Arial Narrow",Impact,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 80px}
+h1,h2,h3{font-family:var(--display);font-weight:600;text-transform:uppercase;letter-spacing:.01em;margin:0;text-wrap:balance}
+p{margin:0}
+.eyebrow{font:600 11px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.lede{color:var(--text-2);max-width:66ch}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- page header ---------- */
+.top{display:grid;gap:28px;margin-bottom:36px}
+.brandrow{display:flex;align-items:center;gap:12px}
+.brandrow svg{width:30px;height:auto}
+.brandrow span{font:600 12px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--text-2)}
+.top h1{font-size:clamp(36px,6vw,64px);line-height:.98;font-weight:700}
+.top h1 em{font-style:normal;color:var(--accent)}
+.today{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.today > div{background:var(--surface);padding:18px 20px;display:grid;gap:8px;min-width:0}
+.today h3{font-size:14px;color:var(--text-2);letter-spacing:.06em}
+.order{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}
+.order b{font-weight:600}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:9px;background:var(--tile);color:var(--ink-soft);font-size:12px;font-weight:500;white-space:nowrap}
+.pill.done{background:var(--accent-dim);color:var(--live-ink)}
+.pill.heavy{background:transparent;border:1px solid var(--hair-chrome);color:var(--text-2)}
+.arrow{color:var(--muted);font-size:11px}
+
+/* ---------- variant switch ---------- */
+.switch{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:12px;margin-bottom:8px;border-bottom:1px solid var(--hair)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:5px}
+.tab{background:none;border:0;border-radius:9px;padding:10px 8px;cursor:pointer;text-align:left;display:grid;gap:2px;min-width:0}
+.tab .k{font:600 11px/1 var(--body);letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.tab .n{font:600 17px/1.15 var(--display);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab .s{font-size:12px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab[aria-selected="true"]{background:var(--surface-hi);box-shadow:inset 0 0 0 1px var(--accent-border)}
+.tab[aria-selected="true"] .k{color:var(--accent)}
+@media (max-width:560px){.tab .s{display:none}.tab .n{font-size:15px}}
+
+/* ---------- stage ---------- */
+.stage{display:grid;grid-template-columns:auto minmax(0,1fr);gap:44px;align-items:start;padding-top:28px}
+@media (max-width:880px){.stage{grid-template-columns:minmax(0,1fr);justify-items:center;gap:28px}}
+.phoneCol{display:grid;gap:14px;justify-items:center}
+.phone{width:340px;height:720px;border-radius:46px;background:#000;padding:10px;box-shadow:0 0 0 1px #2a2a31,0 30px 80px rgba(0,0,0,.6);position:relative;flex-shrink:0}
+@media (max-width:380px){.phone{transform:scale(.9);transform-origin:top center;margin-bottom:-72px}}
+.screen{width:100%;height:100%;border-radius:37px;background:var(--bg);overflow:hidden;position:relative;display:flex;flex-direction:column}
+.island{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:96px;height:28px;border-radius:20px;background:#000;z-index:30}
+.status{height:46px;flex-shrink:0;display:flex;justify-content:space-between;align-items:center;padding:6px 28px 0;font:600 13px/1 var(--body);color:var(--text)}
+.ctrl{display:flex;gap:8px;align-items:center}
+.ctrl button{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:8px 12px;font-size:13px;font-weight:500;cursor:pointer;color:var(--ink-soft)}
+.ctrl button:hover{background:var(--surface-hi)}
+.ctrl .count{font:500 12px var(--mono);color:var(--muted);min-width:56px;text-align:center}
+.hint{font-size:12px;color:var(--muted)}
+
+/* ---------- notes column ---------- */
+.notes{display:grid;gap:26px;min-width:0;width:100%}
+.vhead{display:grid;gap:10px}
+.vhead h2{font-size:clamp(30px,4vw,42px);line-height:1}
+.vhead p{color:var(--text-2);max-width:62ch}
+.pattern{font-size:12.5px;color:var(--muted)}
+.pattern b{color:var(--ink-soft);font-weight:600}
+.now{border:1px solid var(--border);border-radius:16px;background:var(--surface);padding:18px 20px;display:grid;gap:12px}
+.now .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.now h3{font-size:20px}
+.now .pct{font:600 28px/1 var(--display);color:var(--accent);font-variant-numeric:tabular-nums}
+.now .pct small{font:500 11px var(--body);color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-left:6px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font:600 10.5px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;padding:5px 8px;border-radius:6px;border:1px solid var(--hair-chrome);color:var(--ink-soft)}
+.tag.t1{border-color:var(--accent-border);color:var(--live-ink)}
+.now p{color:var(--ink-soft);font-size:14px}
+.now .copy{font-size:13px;color:var(--text-2);border-top:1px solid var(--hair);padding-top:10px}
+.now .copy code{font:500 12px var(--mono);color:var(--ink-soft);background:var(--tile);padding:1px 5px;border-radius:4px}
+.steps{list-style:none;margin:0;padding:0;display:grid}
+.steps li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--hair);cursor:pointer;border-radius:6px}
+.steps li:hover{background:var(--surface)}
+.steps .i{font:500 11px var(--mono);color:var(--muted)}
+.steps .t{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.steps .f{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.steps li.cur{background:var(--surface-hi)}
+.steps li.cur .t{color:var(--text);font-weight:600}
+.steps li.cur .i{color:var(--accent)}
+.steps li.cred .t{color:var(--muted)}
+.chartBox{display:grid;gap:8px}
+.chartBox h3{font-size:14px;color:var(--text-2);letter-spacing:.06em}
+.chart{width:100%;height:auto;display:block}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--text-2)}
+.legend i{display:inline-block;width:18px;height:2px;vertical-align:middle;margin-right:6px}
+
+/* ---------- compare + decisions ---------- */
+section.more{margin-top:72px;display:grid;gap:22px}
+.tableWrap{overflow-x:auto;border:1px solid var(--border);border-radius:16px}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:13.5px}
+th,td{text-align:left;padding:13px 16px;border-bottom:1px solid var(--hair);vertical-align:top}
+thead th{font:600 12px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--text-2);background:var(--surface)}
+tbody th{font-weight:600;color:var(--text-2);width:180px}
+tr:last-child td,tr:last-child th{border-bottom:0}
+.rec{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.card{border:1px solid var(--border);border-radius:16px;padding:20px;background:var(--surface);display:grid;gap:10px;align-content:start}
+.card h3{font-size:19px}
+.card ul{margin:0;padding-left:18px;color:var(--ink-soft);font-size:14px;display:grid;gap:6px}
+.card p{color:var(--ink-soft);font-size:14px}
+.card.lead{border-color:var(--accent-border);background:linear-gradient(180deg,rgba(252,76,2,.07),rgba(252,76,2,0) 60%),var(--surface)}
+.foot{margin-top:40px;font-size:12px;color:var(--muted)}
+
+/* ================= IN-PHONE UI ================= */
+.app{flex:1;display:flex;flex-direction:column;position:relative;min-height:0}
+.appPad{padding:0 20px}
+.h-title{font:600 30px/1.04 var(--display);text-transform:uppercase;letter-spacing:.005em}
+.h-title .dot{color:var(--accent)}
+.h-sub{font-size:13.5px;color:var(--text-2);margin-top:8px;line-height:1.45}
+.ey{font:600 10.5px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--live-ink)}
+.ey.quiet{color:var(--muted)}
+.opts{display:grid;gap:8px;margin-top:18px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;border-radius:13px;background:var(--surface);border:1px solid var(--border);cursor:pointer;text-align:left;transition:background .2s,border-color .2s}
+.opt:hover{background:var(--surface-hi)}
+.opt .ic{width:36px;height:36px;border-radius:9px;background:var(--tile);display:grid;place-items:center;flex-shrink:0;color:var(--ink-soft)}
+.opt .lbl{flex:1;min-width:0}
+.opt .lbl b{display:block;font-weight:600;font-size:14.5px}
+.opt .lbl span{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.opt .rad{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--borderLight,#34343E);flex-shrink:0;display:grid;place-items:center}
+.opt.sel{border-color:var(--accent-border);background:var(--accent-dim)}
+.opt.sel .rad{border-color:var(--accent);background:var(--accent)}
+.opt.sel .rad::after{content:"";width:7px;height:7px;border-radius:50%;background:#fff}
+.cta{margin-top:auto;padding:12px 20px 26px;display:grid;gap:6px;background:linear-gradient(180deg,rgba(13,13,16,0),var(--bg) 30%)}
+.btn{height:50px;border-radius:4px;border:0;background:var(--accent);color:#fff;font:600 13.5px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn.white{background:var(--text);color:#0D0D10}
+.btn.ghost{background:none;color:var(--text-2);height:38px;letter-spacing:.04em;text-transform:none;font-weight:500;font-size:13.5px}
+.btn[disabled]{background:var(--tile);color:var(--muted);cursor:default}
+.privacy{display:flex;gap:10px;align-items:flex-start;font-size:12px;color:var(--text-2);margin-top:14px;line-height:1.45}
+.privacy svg{flex-shrink:0;margin-top:1px;color:var(--muted)}
+.ex{position:absolute;right:12px;bottom:6px;font:500 9px var(--mono);color:#4E4E58;letter-spacing:.05em;z-index:40;pointer-events:none}
+
+/* --- A: segments --- */
+.segbar{display:flex;align-items:center;gap:10px;padding:6px 16px 0}
+.back{width:34px;height:34px;display:grid;place-items:center;border:0;background:none;cursor:pointer;flex-shrink:0;color:var(--text-2)}
+.segs{display:flex;gap:4px;flex:1}
+.seg{flex:1;height:5px;border-radius:3px;background:var(--tile);overflow:hidden;position:relative}
+.seg i{position:absolute;inset:0;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.seg.cred i{background:var(--live-ink);opacity:.55}
+.seg.on i{transform:scaleX(1)}
+.seg.next{box-shadow:inset 0 0 0 1px var(--accent-border)}
+.seglbl{display:flex;justify-content:space-between;padding:8px 20px 0 60px;font:500 10.5px var(--mono);color:var(--muted)}
+.seglbl b{color:var(--ink-soft);font-weight:500}
+.credrow{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 12px}
+.cred{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:500;color:var(--live-ink);background:var(--accent-dim);padding:5px 9px;border-radius:9px}
+.timechip{display:inline-flex;align-items:center;gap:6px;font:500 11px var(--mono);color:var(--ink-soft);background:var(--tile);border-radius:9px;padding:5px 9px}
+.flash{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 50% at 50% 0%,rgba(252,76,2,.18),transparent 60%);opacity:0;transition:opacity .5s}
+.flash.go{opacity:1;transition:opacity .08s}
+
+/* map */
+.map{position:relative;height:200px;margin:16px -20px 0;background:#101015;overflow:hidden;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.map svg.streets{position:absolute;inset:0;width:100%;height:100%}
+.pin{position:absolute;transform:translate(-50%,-100%);border:0;background:none;cursor:pointer;display:grid;justify-items:center;gap:3px;padding:0}
+.pin .bub{font:600 11px/1 var(--body);background:var(--surface-hi);border:1px solid var(--hair-chrome);color:var(--text);padding:5px 7px;border-radius:7px;white-space:nowrap;display:flex;gap:5px;align-items:center}
+.pin .bub .live{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.pin .stem{width:2px;height:8px;background:var(--hair-chrome)}
+.pin.sel .bub{background:var(--accent);border-color:var(--accent)}
+.pin.sel .bub .live{background:#fff}
+.me{position:absolute;width:14px;height:14px;border-radius:50%;background:#4A90FF;box-shadow:0 0 0 4px rgba(74,144,255,.25);transform:translate(-50%,-50%)}
+.courtlist{display:grid;margin-top:4px}
+.crow{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--hair);background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left;cursor:pointer}
+.crow .nm{flex:1;min-width:0}
+.crow .nm b{display:block;font:600 15px/1.1 var(--display);text-transform:uppercase;letter-spacing:.02em}
+.crow .nm span{font-size:11.5px;color:var(--muted)}
+.crow .on{font:600 18px/1 var(--display);color:var(--live-ink);text-align:right}
+.crow .on small{display:block;font:500 9.5px var(--body);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.crow.sel .nm b{color:var(--accent)}
+.textlink{background:none;border:0;color:var(--text-2);font-size:12.5px;display:inline-flex;gap:6px;align-items:center;cursor:pointer;padding:10px 0 0}
+
+/* handle */
+.handle{margin-top:20px;border:1px solid var(--accent-border);background:var(--surface);border-radius:13px;padding:14px;display:flex;align-items:center;gap:12px}
+.av{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#2B2B33,#1A1A1F);display:grid;place-items:center;font:600 16px var(--display);color:var(--ink-soft);flex-shrink:0;border:1px solid var(--hair-chrome)}
+.handle .nm{flex:1;min-width:0}
+.handle .nm b{display:block;font:600 18px/1.1 var(--display);text-transform:uppercase}
+.handle .nm span{font-size:11.5px;color:var(--win)}
+.edit{width:34px;height:34px;border-radius:9px;background:var(--tile);border:0;display:grid;place-items:center;color:var(--ink-soft);cursor:pointer}
+.boardprev{margin-top:14px;border-top:1px solid var(--hair)}
+.brow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--hair);font-size:13px}
+.brow .rk{font:500 11px var(--mono);color:var(--muted);width:18px}
+.brow .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brow .el{font:600 14px var(--display);color:var(--ink-soft)}
+.brow.you{color:var(--live-ink)}
+.brow.you .el{color:var(--live-ink)}
+
+/* notif preview */
+.notif{margin-top:18px;background:rgba(40,40,46,.92);border-radius:16px;padding:12px;display:flex;gap:10px;border:1px solid var(--hair-chrome)}
+.notif .ni{width:34px;height:34px;border-radius:8px;background:#0D0D10;display:grid;place-items:center;flex-shrink:0;border:1px solid var(--hair-chrome)}
+.notif .nt{font-size:12.5px;line-height:1.35;min-width:0}
+.notif .nt b{display:flex;justify-content:space-between;font-weight:600;font-size:12px}
+.notif .nt b span{color:var(--muted);font-weight:400}
+.walk{margin-top:18px;height:120px;border-radius:13px;background:var(--surface);border:1px solid var(--border);position:relative;overflow:hidden}
+.walk .ring{position:absolute;left:62%;top:50%;width:120px;height:120px;border-radius:50%;transform:translate(-50%,-50%);border:1px dashed var(--accent-border);background:radial-gradient(circle,rgba(252,76,2,.12),transparent 70%)}
+.walk .dotme{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;background:#4A90FF;transform:translate(-50%,-50%);left:12%;animation:walk 3.2s ease-in-out infinite}
+.walk .lab{position:absolute;left:62%;top:50%;transform:translate(-50%,-50%);font:600 11px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--live-ink);text-align:center}
+.walk .chk{position:absolute;right:12px;bottom:10px;font:600 11px var(--body);color:var(--win);display:flex;gap:5px;align-items:center;opacity:0;animation:chk 3.2s ease-in-out infinite}
+@keyframes walk{0%{left:12%}55%,100%{left:58%}}
+@keyframes chk{0%,52%{opacity:0}60%,92%{opacity:1}100%{opacity:0}}
+
+/* done */
+.done{flex:1;display:flex;flex-direction:column;position:relative}
+.lights{display:flex;justify-content:space-between;padding:10px 26px 0}
+.lamp{width:30px;height:10px;border-radius:2px;background:#2A2A31;position:relative;transition:background .4s}
+.lamp::after{content:"";position:absolute;left:50%;top:10px;width:140px;height:180px;transform:translateX(-50%);background:conic-gradient(from 160deg at 50% 0,transparent 0deg,rgba(255,236,220,.0) 0deg,rgba(255,236,220,.10) 20deg,transparent 40deg);opacity:0;transition:opacity .6s;pointer-events:none}
+.lamp.lit{background:#FFF1E6;box-shadow:0 0 14px rgba(255,220,190,.8)}
+.lamp.lit::after{opacity:1}
+.courtArt{position:absolute;left:0;right:0;pointer-events:none}
+
+/* --- B: player card --- */
+.pc{margin:6px 16px 0;border-radius:20px;background:linear-gradient(160deg,#202027,#16161B);border:1px solid var(--hair-chrome);padding:14px 14px 12px;position:relative;overflow:hidden;transition:box-shadow .6s,border-color .6s}
+.pc.full{border-color:var(--accent-border);box-shadow:0 0 0 1px var(--accent-border),0 20px 50px -10px rgba(252,76,2,.35)}
+.pc .top{display:flex;align-items:center;gap:12px;margin:0}
+.pc .who{flex:1;min-width:0}
+.pc .who b{display:block;font:700 20px/1.05 var(--display);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc .who span{font-size:11px;color:var(--muted)}
+.ringWrap{position:relative;width:58px;height:58px;flex-shrink:0}
+.ringWrap svg{width:58px;height:58px;transform:rotate(-90deg)}
+.ringWrap circle{fill:none;stroke-width:5}
+.ringWrap .bgc{stroke:var(--tile)}
+.ringWrap .fg{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset .7s cubic-bezier(.2,.7,.2,1)}
+.ringWrap .num{position:absolute;inset:0;display:grid;place-items:center;font:600 16px/1 var(--display);font-variant-numeric:tabular-nums}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
+.slot{border:1px dashed var(--dashed);border-radius:9px;padding:7px 9px;min-height:44px;display:grid;align-content:center;gap:1px;transition:background .35s,border-color .35s;min-width:0}
+.slot .k{font:600 9px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.slot .v{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.slot.f{border-style:solid;border-color:transparent;background:var(--tile)}
+.slot.f .v{color:var(--text)}
+.slot.f .k{color:var(--live-ink)}
+.slot.cur{border-color:var(--accent);border-style:solid;box-shadow:0 0 0 3px rgba(252,76,2,.12)}
+.slot.cr{background:rgba(252,76,2,.07);border-style:solid;border-color:transparent}
+.slot.cr .v{color:var(--ink-soft)}
+.slot.cr .k{color:var(--live-ink)}
+.pc .stamp{position:absolute;right:-8px;top:8px;transform:rotate(8deg);font:700 12px/1 var(--display);letter-spacing:.14em;color:var(--accent);border:2px solid var(--accent);padding:5px 8px;border-radius:4px;opacity:0;transition:opacity .4s}
+.pc.full .stamp{opacity:1}
+.pc .shine{position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.08) 45%,transparent 60%);transform:translateX(-100%);pointer-events:none}
+.pc.full .shine{animation:shine 1.4s .2s ease-out 1}
+@keyframes shine{to{transform:translateX(100%)}}
+.bQ{padding:18px 20px 0;display:flex;flex-direction:column;flex:1;min-height:0;overflow:auto}
+.bQ .opts{margin-top:12px}
+.bQ .opt{padding:10px 12px}
+.bQ .opt .ic{width:30px;height:30px}
+.mini{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.chipbtn{padding:10px 12px;border-radius:9px;background:var(--surface);border:1px solid var(--border);font-size:13px;font-weight:500;cursor:pointer}
+.chipbtn.sel{background:var(--accent-dim);border-color:var(--accent-border);color:var(--live-ink)}
+
+/* --- C: court lights home --- */
+.home{flex:1;display:flex;flex-direction:column;position:relative;min-height:0}
+.hhead{display:flex;align-items:center;gap:10px;padding:4px 20px 0}
+.hhead svg.logo{width:22px;height:auto}
+.hhead b{font:600 20px/1 var(--display);text-transform:uppercase;flex:1}
+.hhead .bell{color:var(--text-2)}
+.hero{margin:12px 16px 0;border-radius:20px;background:linear-gradient(180deg,#202027,#19191E);border:1px solid var(--hair-chrome);height:226px;position:relative;overflow:hidden}
+.hero .lights{padding:12px 18px 0}
+.hero .lamp{width:22px;height:7px}
+.hero .lamp::after{width:90px;height:170px;top:7px}
+.hero .meta{position:absolute;left:16px;right:16px;bottom:14px;display:grid;gap:8px}
+.hero .meta .nm{font:700 26px/1 var(--display);text-transform:uppercase}
+.hero .meta .sub{font-size:11.5px;color:var(--muted)}
+.strip{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--hair);padding-top:8px}
+.strip div{display:grid;gap:1px}
+.strip b{font:600 20px/1 var(--display);font-variant-numeric:tabular-nums}
+.strip b.live{color:var(--live-ink)}
+.strip span{font:500 9.5px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.ghostRows{padding:14px 20px 0;display:grid;gap:10px;opacity:.55}
+.ghostRows .gr{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--text-2)}
+.ghostRows .gr .av{width:28px;height:28px;font-size:11px}
+.csheet{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:22px 22px 0 0;border-top:1px solid var(--hair-chrome);box-shadow:0 -20px 40px rgba(0,0,0,.5);padding:8px 16px 22px;transition:transform .5s cubic-bezier(.2,.7,.2,1);max-height:57%;display:flex;flex-direction:column}
+.csheet.min{transform:translateY(calc(100% - 82px))}
+.grab{width:36px;height:5px;border-radius:3px;background:#3A3A44;margin:0 auto 10px}
+.shead{display:flex;align-items:center;gap:12px}
+.shead .tt{flex:1;min-width:0}
+.shead .tt b{display:block;font:600 17px/1.1 var(--display);text-transform:uppercase}
+.shead .tt span{font-size:11.5px;color:var(--text-2)}
+.minibar{display:flex;gap:3px;margin-top:10px}
+.minibar i{flex:1;height:4px;border-radius:2px;background:var(--tile);transition:background .4s}
+.minibar i.on{background:var(--accent)}
+.minibar i.cr{background:rgba(255,123,75,.5)}
+.clist{list-style:none;margin:8px 0 0;padding:0;overflow:auto;min-height:0}
+.citem{border-bottom:1px solid var(--hair)}
+.citem > button{display:flex;align-items:center;gap:11px;width:100%;padding:11px 0;background:none;border:0;cursor:pointer;text-align:left}
+.cbox{width:22px;height:22px;border-radius:50%;border:1.5px solid #3A3A44;display:grid;place-items:center;flex-shrink:0;transition:background .3s,border-color .3s}
+.citem.dn .cbox{background:var(--accent);border-color:var(--accent);color:#fff}
+.citem.cr .cbox{background:rgba(255,123,75,.22);border-color:transparent;color:var(--live-ink)}
+.citem .ct{flex:1;min-width:0;font-size:13.5px}
+.citem.dn .ct,.citem.cr .ct{color:var(--muted)}
+.citem .ct small{display:block;font-size:11px;color:var(--muted)}
+.citem .tm{font:500 10.5px var(--mono);color:var(--muted)}
+.citem.open > button .ct{font-weight:600;color:var(--text)}
+.cbody{padding:0 0 14px 33px;display:grid;gap:8px}
+.cbody .mini{margin-top:0}
+.cbody .row2{display:flex;gap:8px}
+.cbody .row2 .btn{flex:1;height:42px;font-size:12px}
+.cbody .row2 .btn.ghost{height:42px;border:1px solid var(--border);border-radius:4px}
+.toast{position:absolute;left:16px;right:16px;top:58px;background:var(--surface-hi);border:1px solid var(--accent-border);border-radius:13px;padding:10px 12px;font-size:12.5px;display:flex;gap:8px;align-items:center;z-index:20;transform:translateY(-20px);opacity:0;transition:all .35s}
+.toast.show{transform:none;opacity:1}
+
+/* intro (C) */
+.cIntroTop{padding:6px 20px 0;display:flex;align-items:center;gap:10px}
+.cIntroTop .tt{font:500 11px var(--mono);color:var(--muted)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brandrow">
+      <svg viewBox="0 0 250 240" aria-hidden="true"><rect width="76" height="18" fill="#F2F2F6"/><rect width="18" height="76" fill="#F2F2F6"/><rect x="174" width="76" height="18" fill="#F2F2F6"/><rect x="232" width="18" height="76" fill="#F2F2F6"/><rect y="222" width="76" height="18" fill="#F2F2F6"/><rect y="164" width="18" height="76" fill="#F2F2F6"/><rect x="174" y="222" width="76" height="18" fill="#F2F2F6"/><rect x="232" y="164" width="18" height="76" fill="#F2F2F6"/><polygon points="123,59 62,122 125,184 138,170 91,122 138,73" fill="#FD6A03"/></svg>
+      <span>LocalCheck · Onboarding drafts · Oct 31</span>
+    </div>
+    <div style="display:grid;gap:14px">
+      <h1>Start them <em>a quarter</em><br>of the way to the court.</h1>
+      <p class="lede">Three goal-gradient drafts of the post-signup onboarding. Each phone is clickable. All three use the same reordered steps. They differ in how they show progress: a segmented sprint, a player card that fills in, or a checklist over the real Home screen where the court lights switch on.</p>
+    </div>
+    <div class="today">
+      <div>
+        <h3>Today (app/onboarding.tsx)</h3>
+        <div class="order"><span class="pill">Welcome</span><span class="arrow">›</span><span class="pill heavy">Type username + sport</span><span class="arrow">›</span><span class="pill">Court</span><span class="arrow">›</span><span class="pill">Auto check-in</span><span class="arrow">›</span><span class="pill">Alerts</span></div>
+        <p class="hint">Bar starts empty. Typing comes first. Copy never mentions what's left.</p>
+      </div>
+      <div>
+        <h3>All three drafts</h3>
+        <div class="order"><span class="pill done">Installed</span><span class="pill done">Account</span><span class="arrow">›</span><span class="pill">Sport</span><span class="arrow">›</span><span class="pill">Court</span><span class="arrow">›</span><span class="pill">Next run</span><span class="arrow">›</span><span class="pill">Handle</span><span class="arrow">›</span><span class="pill heavy">Auto check-in</span><span class="arrow">›</span><span class="pill heavy">Alerts</span></div>
+        <p class="hint">2 of 8 steps already done. Single taps first, the username is pre-filled, and both permission asks come last.</p>
+      </div>
+    </div>
+  </header>
+
+  <nav class="switch" aria-label="Variant">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="tab-a" data-v="a"><span class="k">Variant A</span><span class="n">Warm-up Sprint</span><span class="s">Segmented bar, Duolingo pace</span></button>
+      <button class="tab" role="tab" id="tab-b" data-v="b"><span class="k">Variant B</span><span class="n">Player Card</span><span class="s">Card fills in, percent meter</span></button>
+      <button class="tab" role="tab" id="tab-c" data-v="c"><span class="k">Variant C</span><span class="n">Court Lights</span><span class="s">Checklist over real Home</span></button>
+    </div>
+  </nav>
+
+  <div class="stage">
+    <div class="phoneCol">
+      <div class="phone"><div class="screen" id="screen"></div></div>
+      <div class="ctrl">
+        <button id="prev" aria-label="Previous screen">Back</button>
+        <span class="count" id="count">1 / 7</span>
+        <button id="next" aria-label="Next screen">Skip ahead</button>
+        <button id="reset">Restart</button>
+      </div>
+      <p class="hint">Tap answers in the phone. The buttons below it jump between screens.</p>
+    </div>
+
+    <div class="notes">
+      <div class="vhead">
+        <span class="eyebrow" id="vKey">Variant A</span>
+        <h2 id="vName">Warm-up Sprint</h2>
+        <p id="vPitch"></p>
+        <p class="pattern" id="vPattern"></p>
+      </div>
+      <div class="now" aria-live="polite">
+        <div class="row"><h3 id="nTitle"></h3><div class="pct" id="nPct"></div></div>
+        <div class="tags" id="nTags"></div>
+        <p id="nBody"></p>
+        <p class="copy" id="nCopy"></p>
+      </div>
+      <ol class="steps" id="steps"></ol>
+      <div class="chartBox">
+        <h3>How far along it feels, screen by screen</h3>
+        <svg class="chart" id="chart" viewBox="0 0 560 200" role="img" aria-label="Perceived progress by screen for this variant compared with today's flow"></svg>
+        <div class="legend"><span><i style="background:var(--accent)"></i>This variant</span><span><i style="background:repeating-linear-gradient(90deg,#8A8A96 0 4px,transparent 4px 8px)"></i>Today's flow</span></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="more">
+    <div style="display:grid;gap:8px"><span class="eyebrow">Side by side</span><h2 style="font-size:32px">How they compare</h2></div>
+    <div class="tableWrap">
+      <table>
+        <thead><tr><th></th><th>A · Warm-up Sprint</th><th>B · Player Card</th><th>C · Court Lights</th></tr></thead>
+        <tbody>
+          <tr><th>Head start</th><td>2 of 8 segments lit on the first screen (25%)</td><td>Meter opens at 25%, Account filled and the handle already on the card</td><td>3 of 7 items checked when the list first appears (43%)</td></tr>
+          <tr><th>Where the finish line is</th><td>Segment count plus a time-left chip</td><td>Empty dashed slots on the card. You can count what's missing.</td><td>A row of court lights, one per item. Unlit lights are what's left.</td></tr>
+          <tr><th>Shift to "what's left"</th><td>From the halfway point: "3 left", "2 left", "Last one"</td><td>"2 slots left", then "One slot from live"</td><td>"2 left to light up Ellis"</td></tr>
+          <tr><th>Reward at the end</th><td>Lights-on screen with the player's first planned visit</td><td>The finished card gets a LIVE READY stamp and can be shared</td><td>The court is fully lit and they're already in the app</td></tr>
+          <tr><th>When they see real value</th><td>After the last step</td><td>The card is a preview of their profile</td><td>After the second tap: live counts at their court</td></tr>
+          <tr><th>Risk</th><td>Fast but generic. It's the most familiar pattern.</td><td>The card has to look exactly like ProfileHero or it feels fake.</td><td>Skippable list, so some players may never turn on auto check-in.</td></tr>
+          <tr><th>Build cost</th><td>Low. It reuses the current screen shell.</td><td>Medium. Shared-layout card plus the meter ring.</td><td>Medium-high. Home in a first-run state plus a checklist sheet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="rec">
+      <div class="card lead">
+        <span class="eyebrow">Recommendation</span>
+        <h3>Ship B. Borrow C's ending.</h3>
+        <p>The Player Card turns progress into something the player owns. Each empty slot is a visible, countable piece of the finish line, and the back-loaded asks (auto check-in, alerts) show up as the last slots before the card goes live. For the ending, drop them onto Home with the court lit instead of a separate done screen.</p>
+      </div>
+      <div class="card">
+        <span class="eyebrow">Decisions for you</span>
+        <h3>Needs a yes</h3>
+        <ul>
+          <li><b>Next run step.</b> It creates a real planned visit (Week › I'm coming) during onboarding. That's new behaviour.</li>
+          <li><b>Motion.</b> Segments filling, the ring, and the lights count as "values the user changes" under D42. The one-time card shine would be a narrow onboarding exception.</li>
+          <li><b>Welcome screen.</b> It moves before the auth screen or is removed. Credited steps replace it.</li>
+          <li><b>Skipping a permission still advances.</b> No penalty, so the gradient never stalls.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="eyebrow">Expo build notes</span>
+        <h3>How it would be built</h3>
+        <ul>
+          <li>Reanimated <code>withTiming</code> for segments and the ring (react-native-svg <code>strokeDashoffset</code>), plus <code>expo-haptics</code> selection feedback on each fill.</li>
+          <li>Single-tap screens advance about 350 ms after the tap, with no Continue button.</li>
+          <li>Save the step to <code>profiles</code> so a player who kills the app comes back to the same progress, not 0%.</li>
+          <li>Reduced Motion: fills jump to their final state and the shine is off.</li>
+          <li>Track <code>onboarding_step_viewed</code> and <code>_completed</code> with a variant property, so A/B/C drop-off can be measured.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="foot">Court names, counts and players in the phones are example data. The Expo and Vercel React Native skills weren't installed in this session, so the build notes come from the repo's own conventions (Reanimated, react-native-svg, expo-haptics, AppBottomSheetModal).</p>
+  </section>
+</div>
+
+<script>
+(function(){
+/* ---------- icons (feather-style, stroke) ---------- */
+const I = {
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  pin:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/>',
+  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  nav:'<path d="m3 11 19-9-9 19-2-8-8-2Z"/>',
+  zap:'<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/>',
+  cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  ball:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3.5 3.5 3.5 9.3 0 12.8M18.4 5.6c-3.5 3.5-3.5 9.3 0 12.8"/>',
+  paddle:'<rect x="5" y="2" width="11" height="13" rx="5.5" transform="rotate(-30 10.5 8.5)"/><path d="m13 15 4 6"/><circle cx="19" cy="6" r="1.6"/>',
+  both:'<circle cx="8" cy="12" r="5"/><circle cx="16" cy="12" r="5"/>',
+  back:'<path d="m15 18-6-6 6-6"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  share:'<path d="M4 12v8h16v-8M12 3v12M7 8l5-5 5 5"/>',
+  arrowR:'<path d="M5 12h14M13 6l6 6-6 6"/>'
+};
+const ic = (n,s=18,w=2)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+const logo = `<svg class="logo" viewBox="0 0 250 240" aria-hidden="true"><rect width="76" height="18" fill="#F2F2F6"/><rect width="18" height="76" fill="#F2F2F6"/><rect x="174" width="76" height="18" fill="#F2F2F6"/><rect x="232" width="18" height="76" fill="#F2F2F6"/><rect y="222" width="76" height="18" fill="#F2F2F6"/><rect y="164" width="18" height="76" fill="#F2F2F6"/><rect x="174" y="222" width="76" height="18" fill="#F2F2F6"/><rect x="232" y="164" width="18" height="76" fill="#F2F2F6"/><polygon points="123,59 62,122 125,184 138,170 91,122 138,73" fill="#FD6A03"/></svg>`;
+const status = `<div class="island"></div><div class="status"><span>6:12</span><span style="display:flex;gap:5px;align-items:center"><svg width="16" height="10" viewBox="0 0 16 10"><rect x="0" y="6" width="3" height="4" rx="1" fill="#F2F2F6"/><rect x="4.3" y="4" width="3" height="6" rx="1" fill="#F2F2F6"/><rect x="8.6" y="2" width="3" height="8" rx="1" fill="#F2F2F6"/><rect x="13" y="0" width="3" height="10" rx="1" fill="#F2F2F6"/></svg><svg width="24" height="11" viewBox="0 0 24 11"><rect x=".5" y=".5" width="20" height="10" rx="3" fill="none" stroke="#9C9CA6"/><rect x="2" y="2" width="15" height="7" rx="1.5" fill="#F2F2F6"/><rect x="21.5" y="3.5" width="2" height="4" rx="1" fill="#9C9CA6"/></svg></span></div>`;
+const courtTrace = (w=320,h=220,op=1)=>`<svg width="${w}" height="${h}" viewBox="0 0 320 220" fill="none" stroke="var(--bball-trace)" stroke-width="1.2" style="opacity:${op}"><rect x="20" y="10" width="280" height="200" rx="2"/><path d="M110 10v78h100V10"/><circle cx="160" cy="88" r="30"/><path d="M50 10v40a110 110 0 0 0 220 0V10"/><circle cx="160" cy="26" r="7"/><path d="M145 18h30"/><path d="M20 210h280M120 210a40 40 0 0 1 80 0"/></svg>`;
+
+/* ---------- shared data ---------- */
+const COURTS = [
+  {id:'ellis', name:'Ellis Park', short:'ELLIS', d:'0.4 mi', on:6, x:62, y:44, nxt:'6 PM'},
+  {id:'ham',   name:'Hamilton Rec', short:'HAMILTON', d:'1.1 mi', on:3, x:26, y:30, nxt:'7 PM'},
+  {id:'pier',  name:'Pier 4 Courts', short:'PIER 4', d:'1.8 mi', on:0, x:40, y:78, nxt:'Sat'}
+];
+const SPORTS = [
+  {v:'Basketball', ic:'ball', s:'Runs, 1v1, 3v3'},
+  {v:'Pickleball', ic:'paddle', s:'Singles and doubles'},
+  {v:'Both', ic:'both', s:'Switch between them anytime'}
+];
+const WHEN = [
+  {v:'Tonight', s:'6–8 PM · 4 others coming', ic:'sun'},
+  {v:'Tomorrow', s:'Pick an hour on the court page', ic:'cal'},
+  {v:'This weekend', s:'Sat and Sun are busiest', ic:'cal'},
+  {v:'Not sure yet', s:'You can add it from Week later', ic:'clock'}
+];
+const HANDLE = 'JESSE_H';
+
+let V = 'a', step = 0;
+let S = {};
+function fresh(){ S = {sport:null, court:null, when:null, handle:null, auto:null, alerts:null, open:null, sheetMin:false, toast:null}; }
+fresh();
+
+/* ---------- variant content ---------- */
+const VARIANTS = {
+ a:{
+  key:'Variant A', name:'Warm-up Sprint',
+  pitch:'A fast run of one-tap questions. A segmented bar at the top shows every step, and each tap fills the next segment with a short flash and a haptic tick. Two segments are already lit on the first screen.',
+  pattern:'<b>Pattern:</b> Duolingo-style quick progress. <b>Feels like:</b> a warm-up, short and over before you notice.',
+  perceived:[25,37,50,62,75,87,100],
+  steps:[
+   {t:'What do you play?', f:'1 tap', tags:['Head start','Finish line'], body:'The bar opens with two segments already lit and labelled "Installed" and "Account". The player starts a quarter of the way in, before answering anything.', copy:'Eyebrow <code>You’re 25% in</code> · chip <code>~45 sec</code>'},
+   {t:'Pick your court', f:'1 tap', tags:['Easy first','Value preview'], body:'A map with live counts on each pin. One tap picks a court. Location is optional here: "Use my location" asks only when tapped (same rule as today).', copy:'Eyebrow <code>Step 4 of 8</code>'},
+   {t:'When are you playing next?', f:'1 tap', tags:['Easy first','Investment'], body:'This creates a real planned visit. It’s the fourth tap, which is when the player feels committed, and it gives them a reason to come back tonight.', copy:'Each option shows how many others are coming, e.g. <code>4 others coming</code>'},
+   {t:'This is you on the board', f:'1 tap', tags:['Halfway flip','Remaining'], body:'Halfway through, the copy switches from what’s done to what’s left. The username is pre-filled from signup, so "Looks good" is one tap. Editing is optional.', copy:'Eyebrow <code>Halfway. 3 left.</code> · CTA <code>Looks good · 3 left</code>'},
+   {t:'Check in when you walk up', f:'Permission', tags:['Heavy ask, late','Remaining'], body:'The first heavy permission comes at 75%, after five taps, when players are least likely to quit. The privacy line is next to the button, not hidden behind a link.', copy:'Eyebrow <code>2 left · about 20 sec</code>'},
+   {t:'Know when your court fills up', f:'Permission', tags:['Last one','Remaining'], body:'A real notification preview shows what they’ll get. Both buttons finish the step, so skipping doesn’t cost any progress.', copy:'Eyebrow <code>Last one</code> · CTA <code>Turn on & finish</code>'},
+   {t:'You’re on the board', f:'Reward', tags:['Reward'], body:'The court lights switch on one by one, the same way the segments filled. The summary leads with their planned visit, so the next thing to do is go play.', copy:'CTA <code>Go to Ellis Park</code>'}
+  ]
+ },
+ b:{
+  key:'Variant B', name:'Player Card',
+  pitch:'The player builds their card while they answer. Empty slots are dashed outlines, so they can count how much is left. Each answer fills a slot and moves the meter. The early taps are worth more, so the meter moves fastest at the start.',
+  pattern:'<b>Pattern:</b> LinkedIn-style profile meter, as a card the player can see. <b>Feels like:</b> unlocking your own card.',
+  perceived:[25,45,60,72,84,93,100],
+  steps:[
+   {t:'What do you play?', f:'1 tap', tags:['Head start','Finish line'], body:'The card opens at 25%: the Account slot is filled and the name already shows the handle from signup. Six slots are visible from the first screen, so the player knows exactly how long setup is.', copy:'Meter <code>25%</code> · card name already reads <code>JESSE_H</code>'},
+   {t:'Your home court', f:'1 tap', tags:['Weighted progress','Value preview'], body:'Early answers move the meter more (25 → 45 → 60). Research on goal gradients shows the first steps are where people quit, so this is where the meter should move fastest.', copy:'Slot <code>Home court</code> fills with the live count'},
+   {t:'Next run', f:'1 tap', tags:['Investment'], body:'A row of chips, so it’s one tap. The slot shows the visit as "Tonight 6 PM", and it will appear on Ellis’s Week view.', copy:'Meter <code>60%</code>'},
+   {t:'Lock your handle', f:'1 tap', tags:['Halfway flip','Remaining'], body:'The card’s name has been showing the pre-filled handle the whole time, so confirming it takes one tap. After this the copy counts down slots.', copy:'Header <code>2 slots left</code>'},
+   {t:'Go live on arrival', f:'Permission', tags:['Heavy ask, late','Remaining'], body:'Auto check-in is framed as finishing the card ("Live on arrival"). At 84% it feels like part of the card, not a separate system prompt.', copy:'Header <code>One slot from live</code>'},
+   {t:'Court alerts', f:'Permission', tags:['Last one'], body:'The last empty slot. "Not now" fills it as "Off" in grey, so the card still completes and nobody is blocked.', copy:'CTA <code>Turn on & go live</code>'},
+   {t:'Live ready', f:'Reward', tags:['Reward','Shareable'], body:'The card gets an orange outline and a LIVE READY stamp, plus a single shine (the only decorative motion). It becomes their ProfileHero, and they can share it.', copy:'CTA <code>Enter Ellis Park</code> · secondary <code>Share card</code>'}
+  ]
+ },
+ c:{
+  key:'Variant C', name:'Court Lights',
+  pitch:'Two taps (sport, court) and the player is on their real Home screen with live counts. A pinned checklist sheet covers the rest. Each completed item switches on one light over their court art.',
+  pattern:'<b>Pattern:</b> Airtable-style checklist over the real app. <b>Feels like:</b> switching on the lights at your court.',
+  perceived:[25,33,43,57,71,86,100],
+  steps:[
+   {t:'Two taps to your court', f:'1 tap', tags:['Head start','Finish line'], body:'The intro tells the player exactly how far it is to the app: two taps. Everything else waits until they’re in.', copy:'Header <code>2 taps to your court</code>'},
+   {t:'Pick your court', f:'1 tap', tags:['Easy first'], body:'The same map picker as the others. Picking a court drops them straight onto Home, with no Continue button and no loading spinner.', copy:'Then: Home loads with the court'},
+   {t:'Home + checklist, 3 of 7', f:'1 tap', tags:['Head start','Value first'], body:'Three items are already checked and three of seven lights are on. The court shows real live counts behind the sheet, so they’ve already seen why the app is worth it.', copy:'Sheet <code>Light up Ellis · 3 of 7</code>'},
+   {t:'Confirm your handle', f:'1 tap', tags:['Remaining'], body:'Items open inline in the sheet. No new screens, so the player never loses sight of the court behind it.', copy:'After this: <code>3 left</code>'},
+   {t:'Auto check-in', f:'Permission', tags:['Heavy ask, late','Remaining'], body:'The heavy ask comes at 71%, when the checklist is mostly done.', copy:'Sheet <code>2 left to light up Ellis</code>'},
+   {t:'Court alerts', f:'Permission', tags:['Last one'], body:'One light left to switch on. Skipping marks it done-but-off. The list can also be minimised at any point and comes back as a small bar.', copy:'Sheet <code>Last light</code>'},
+   {t:'Court’s lit', f:'Reward', tags:['Reward'], body:'All seven lights are on, the sheet drops away, and a toast confirms. There’s no separate done screen because they’re already in the app.', copy:'Toast <code>Ellis Park is lit. See you at 6.</code>'}
+  ]
+ }
+};
+const TODAY = [0,25,50,75,100]; // 4 equal segments + welcome at 0
+
+/* ---------- helpers ---------- */
+const $ = id=>document.getElementById(id);
+const screen = $('screen');
+const N = 7;
+function go(n){ step = Math.max(0, Math.min(N-1, n)); render(); }
+function advance(delay=380){ const s=step; setTimeout(()=>{ if(step===s){ flash(); go(step+1);} }, delay); }
+function flash(){ const f=screen.querySelector('.flash'); if(!f) return; f.classList.add('go'); setTimeout(()=>f.classList.remove('go'),90); }
+function autofill(n){ // when jumping ahead with controls, fill plausible answers
+  if(n>0 && !S.sport) S.sport='Basketball';
+  if(n>1 && !S.court) S.court='ellis';
+  if(n>2 && !S.when) S.when='Tonight';
+  if(n>3 && !S.handle) S.handle=HANDLE;
+  if(n>4 && S.auto===null) S.auto=true;
+  if(n>5 && S.alerts===null) S.alerts=true;
+}
+const court = ()=>COURTS.find(c=>c.id===S.court)||COURTS[0];
+
+function opts(list, key, sel){
+  return `<div class="opts">${list.map(o=>`<button class="opt ${sel===o.v?'sel':''}" data-set="${key}" data-val="${o.v}"><span class="ic">${ic(o.ic)}</span><span class="lbl"><b>${o.v}</b><span>${o.s}</span></span><span class="rad"></span></button>`).join('')}</div>`;
+}
+function mapBlock(){
+  return `<div class="map">
+    <svg class="streets" viewBox="0 0 300 200" preserveAspectRatio="none"><g stroke="#1C1C23" stroke-width="7" fill="none"><path d="M-10 60 L310 40"/><path d="M-10 140 L310 120"/><path d="M70 -10 L90 210"/><path d="M190 -10 L210 210"/></g><g stroke="#17171D" stroke-width="3" fill="none"><path d="M-10 100 L310 82"/><path d="M130 -10 L150 210"/><path d="M250 -10 L262 210"/><path d="M20 -10 L30 210"/></g><rect x="150" y="60" width="44" height="30" fill="#14201A" opacity=".8"/></svg>
+    <span class="me" style="left:52%;top:62%"></span>
+    ${COURTS.map(c=>`<button class="pin ${S.court===c.id?'sel':''}" data-set="court" data-val="${c.id}" style="left:${c.x}%;top:${c.y}%"><span class="bub">${c.on?'<span class="live"></span>':''}${c.short} · ${c.on}</span><span class="stem"></span></button>`).join('')}
+  </div>
+  <div class="courtlist">${COURTS.map(c=>`<button class="crow ${S.court===c.id?'sel':''}" data-set="court" data-val="${c.id}"><span class="nm"><b>${c.name}</b><span>${c.d} · next run ${c.nxt}</span></span><span class="on">${c.on}<small>on now</small></span></button>`).join('')}</div>
+  <button class="textlink">${ic('nav',14)} Use my location for closer courts</button>`;
+}
+function lampsRow(lit,total){ let h='<div class="lights">'; for(let i=0;i<total;i++) h+=`<span class="lamp ${i<lit?'lit':''}" style="transition-delay:${i*90}ms"></span>`; return h+'</div>'; }
+
+/* ================= VARIANT A ================= */
+function renderA(){
+  const total=8, filled = step+2; // credited 2
+  const remaining = 8 - (step+2);
+  const segs = Array.from({length:total},(_,i)=>`<span class="seg ${i<2?'cred':''} ${i<filled?'on':''} ${i===filled?'next':''}"><i></i></span>`).join('');
+  const header = step<6 ? `<div class="segbar"><button class="back" data-act="back" aria-label="Back">${ic('back',20)}</button><div class="segs">${segs}</div></div>
+    <div class="seglbl"><span><b>${Math.round((filled/total)*100)}%</b> · step ${step+3} of 8</span><span>${step>=3? (remaining===0?'last one':remaining+' left'):'~'+(45-step*8)+' sec'}</span></div>`:'';
+  let body='';
+  const c = court();
+  if(step===0){
+    body=`<div class="appPad" style="padding-top:18px">
+      <div class="credrow"><span class="cred">${ic('check',12,3)} App installed</span><span class="cred">${ic('check',12,3)} Account created</span></div>
+      <div class="ey">You’re 25% in</div>
+      <h2 class="h-title" style="margin-top:8px">What do you<br>play<span class="dot">?</span></h2>
+      <p class="h-sub">One tap. You can add the other sport later.</p>
+      ${opts(SPORTS,'sport',S.sport)}
+    </div>`;
+  } else if(step===1){
+    body=`<div class="appPad" style="padding-top:18px;overflow:auto;flex:1;min-height:0">
+      <div class="ey quiet">Easy one</div>
+      <h2 class="h-title" style="margin-top:8px">Pick your court<span class="dot">.</span></h2>
+      <p class="h-sub">The one you’d call home. Live counts are real.</p>
+      ${mapBlock()}
+    </div>`;
+  } else if(step===2){
+    body=`<div class="appPad" style="padding-top:18px">
+      <div class="ey quiet">${c.name} · ${c.on} on now</div>
+      <h2 class="h-title" style="margin-top:8px">When are you<br>playing next<span class="dot">?</span></h2>
+      <p class="h-sub">Locals at ${c.short.toLowerCase().replace(/^./,m=>m.toUpperCase())} see you’re coming. Nobody sees who until you check in.</p>
+      ${opts(WHEN,'when',S.when)}
+    </div>`;
+  } else if(step===3){
+    body=`<div class="appPad" style="padding-top:18px">
+      <div class="ey">Halfway. 3 left.</div>
+      <h2 class="h-title" style="margin-top:8px">This is you<br>on the board<span class="dot">.</span></h2>
+      <p class="h-sub">From your signup. Change it now or anytime in Settings.</p>
+      <div class="handle"><span class="av">JH</span><span class="nm"><b>${HANDLE}</b><span>${ic('check',11,3)} Available</span></span><button class="edit" aria-label="Edit username">${ic('edit',16)}</button></div>
+      <div class="boardprev">
+        <div class="brow"><span class="rk">1</span><span class="nm">MARCUS_T</span><span class="el">1,482</span></div>
+        <div class="brow"><span class="rk">2</span><span class="nm">DEE.RUNS</span><span class="el">1,431</span></div>
+        <div class="brow you"><span class="rk">–</span><span class="nm">${HANDLE} · first game places you</span><span class="el">NEW</span></div>
+      </div>
+    </div>
+    <div class="cta"><button class="btn" data-set="handle" data-val="${HANDLE}">Looks good · 3 left</button></div>`;
+  } else if(step===4){
+    body=`<div class="appPad" style="padding-top:18px">
+      <div class="ey">2 left · about 20 sec</div>
+      <h2 class="h-title" style="margin-top:8px">Check in when<br>you walk up<span class="dot">.</span></h2>
+      <p class="h-sub">Get to ${c.name} and you’re on the live count. No tapping, no phone out.</p>
+      <div class="walk"><span class="ring"></span><span class="lab">${c.short}</span><span class="dotme"></span><span class="chk">${ic('check',12,3)} Checked in</span></div>
+      <div class="privacy">${ic('lock',14)}<span>Only used near your court. Locals see a count, not your exact location. Turn it off anytime.</span></div>
+    </div>
+    <div class="cta"><button class="btn" data-set="auto" data-val="1">Turn on auto check-in</button><button class="btn ghost" data-set="auto" data-val="0">Not now</button></div>`;
+  } else if(step===5){
+    body=`<div class="appPad" style="padding-top:18px">
+      <div class="ey">Last one</div>
+      <h2 class="h-title" style="margin-top:8px">Know when your<br>court fills up<span class="dot">.</span></h2>
+      <p class="h-sub">One alert when a run is forming at ${c.name}. No more than one a day.</p>
+      <div class="notif"><span class="ni">${logo.replace('class="logo"','width="18"')}</span><span class="nt"><b>LocalCheck <span>now</span></b>${c.short} is heating up · 8 on court, run starts 6:30</span></div>
+      <div class="notif" style="margin-top:8px;opacity:.6"><span class="ni">${logo.replace('class="logo"','width="18"')}</span><span class="nt"><b>LocalCheck <span>Tue</span></b>DEE.RUNS is coming tonight at 7</span></div>
+    </div>
+    <div class="cta"><button class="btn" data-set="alerts" data-val="1">Turn on &amp; finish</button><button class="btn ghost" data-set="alerts" data-val="0">Not now, finish</button></div>`;
+  } else {
+    body=doneScreen('a');
+  }
+  return `<div class="app"><div class="flash"></div>${header}${body}</div>`;
+}
+
+function doneScreen(v){
+  const c=court();
+  return `<div class="done">
+    ${lampsRow(5,5)}
+    <div class="courtArt" style="top:60px;left:10px">${courtTrace(300,206,.9)}</div>
+    <div class="appPad" style="margin-top:auto;padding-bottom:6px;position:relative">
+      <div class="ey">Setup complete</div>
+      <h2 class="h-title" style="margin-top:8px;font-size:40px">You’re on<br>the board<span class="dot">.</span></h2>
+      <div style="margin-top:16px;display:grid;border-top:1px solid var(--hair)">
+        <div class="brow"><span style="color:var(--live-ink)">${ic('cal',14)}</span><span class="nm">${S.when||'Tonight'} at ${c.name}${S.when==='Tonight'||!S.when?' · 6 PM':''}</span><span class="el" style="font-size:12px;color:var(--muted)">PLANNED</span></div>
+        <div class="brow"><span style="color:var(--live-ink)">${ic('pin',14)}</span><span class="nm">${c.name} · ${c.on} on now</span><span class="el" style="font-size:12px;color:var(--muted)">HOME</span></div>
+        <div class="brow"><span style="color:var(--live-ink)">${ic('zap',14)}</span><span class="nm">Auto check-in ${S.auto===false?'off':'on'} · alerts ${S.alerts===false?'off':'on'}</span><span class="el"></span></div>
+      </div>
+    </div>
+    <div class="cta" style="margin-top:0"><button class="btn" data-act="restart">Go to ${c.name} ${ic('arrowR',16)}</button></div>
+  </div>`;
+}
+
+/* ================= VARIANT B ================= */
+function renderB(){
+  const pct = VARIANTS.b.perceived[step];
+  const r=24, C=2*Math.PI*r;
+  const c=court();
+  const slots=[
+    {k:'Account', v:'Created', st:'cr'},
+    {k:'Sport', v:S.sport, cur:step===0},
+    {k:'Home court', v:S.court?`${c.short} · ${c.on} on`:null, cur:step===1},
+    {k:'Next run', v:S.when?(S.when==='Tonight'?'Tonight 6 PM':S.when):null, cur:step===2},
+    {k:'Live on arrival', v:S.auto===null?null:(S.auto?'On':'Off'), cur:step===4},
+    {k:'Court alerts', v:S.alerts===null?null:(S.alerts?'On':'Off'), cur:step===5}
+  ];
+  const left = slots.filter(s=>!s.v && s.st!=='cr').length + (S.handle?0:1);
+  const full = step===6;
+  const card = `<div class="pc ${full?'full':''}"><span class="shine"></span><span class="stamp">LIVE READY</span>
+    <div class="top"><span class="av" style="${full?'border-color:var(--accent)':''}">JH</span>
+      <span class="who"><b>${HANDLE}</b><span>${S.handle?'Handle locked':'Draft from signup'} · ${S.sport||'Sport?'} · Unranked</span></span>
+      <span class="ringWrap"><svg viewBox="0 0 58 58"><circle class="bgc" cx="29" cy="29" r="${r}"/><circle class="fg" cx="29" cy="29" r="${r}" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}"/></svg><span class="num">${pct}%</span></span>
+    </div>
+    <div class="slots">${slots.map(s=>`<div class="slot ${s.st==='cr'?'cr':''} ${s.v&&s.st!=='cr'?'f':''} ${s.cur&&!s.v?'cur':''}"><span class="k">${s.k}</span><span class="v">${s.v||'—'}</span></div>`).join('')}</div>
+  </div>`;
+  const hdr = (ey,t,sub)=>`<div class="ey ${step<3?'quiet':''}">${ey}</div><h2 class="h-title" style="font-size:25px;margin-top:6px">${t}</h2>${sub?`<p class="h-sub" style="margin-top:6px">${sub}</p>`:''}`;
+  let q='', cta='';
+  if(step===0){ q=hdr('6 slots to go live','What do you play<span class="dot">?</span>','Fills your first slot.')+opts(SPORTS,'sport',S.sport); }
+  else if(step===1){ q=hdr('Home court','Where’s your court<span class="dot">?</span>')+`<div class="courtlist" style="margin-top:6px">${COURTS.map(x=>`<button class="crow ${S.court===x.id?'sel':''}" data-set="court" data-val="${x.id}"><span class="nm"><b>${x.name}</b><span>${x.d} · next run ${x.nxt}</span></span><span class="on">${x.on}<small>on now</small></span></button>`).join('')}</div><button class="textlink">${ic('nav',14)} Use my location</button>`; }
+  else if(step===2){ q=hdr(`${c.name} · ${c.on} on now`,'When are you<br>playing next<span class="dot">?</span>','4 others are coming tonight.')+`<div class="mini">${WHEN.map(w=>`<button class="chipbtn ${S.when===w.v?'sel':''}" data-set="when" data-val="${w.v}">${w.v}</button>`).join('')}</div>`; }
+  else if(step===3){ q=hdr('2 slots left after this','Lock your handle<span class="dot">.</span>','It’s been on your card the whole time. Keep it?')+`<div class="handle" style="margin-top:14px"><span class="nm"><b>${HANDLE}</b><span>${ic('check',11,3)} Available</span></span><button class="edit" aria-label="Edit username">${ic('edit',16)}</button></div>`; cta=`<div class="cta"><button class="btn" data-set="handle" data-val="${HANDLE}">Lock it in</button></div>`; }
+  else if(step===4){ q=hdr('One slot from live','Live on arrival<span class="dot">.</span>',`Walk onto ${c.name} and your card goes live on the count. Locals see a number, not where you are.`); cta=`<div class="cta"><button class="btn" data-set="auto" data-val="1">Turn on auto check-in</button><button class="btn ghost" data-set="auto" data-val="0">Not now</button></div>`; }
+  else if(step===5){ q=hdr('Last slot','Know when it’s heating up<span class="dot">.</span>','One alert when a run forms. One a day at most.')+`<div class="notif" style="margin-top:12px"><span class="ni">${logo.replace('class="logo"','width="18"')}</span><span class="nt"><b>LocalCheck <span>now</span></b>${c.short} is heating up · 8 on court</span></div>`; cta=`<div class="cta"><button class="btn" data-set="alerts" data-val="1">Turn on &amp; go live</button><button class="btn ghost" data-set="alerts" data-val="0">Not now, go live</button></div>`; }
+  else { q=`<div class="ey">Card complete</div><h2 class="h-title" style="margin-top:6px;font-size:32px">You’re live<br>at ${c.short}<span class="dot">.</span></h2><p class="h-sub">Your first logged game places you on the ${c.name} board.</p>`; cta=`<div class="cta"><button class="btn" data-act="restart">Enter ${c.name} ${ic('arrowR',16)}</button><button class="btn ghost">${ic('share',14)} Share card</button></div>`; }
+  const ttl = step<6 ? `<div class="cIntroTop" style="padding:6px 16px 4px"><button class="back" data-act="back" aria-label="Back" style="margin-left:-8px">${ic('back',20)}</button><span class="tt">${left>0?left+' slot'+(left>1?'s':'')+' left':'all slots filled'}</span></div>`:`<div style="height:12px"></div>`;
+  return `<div class="app"><div class="flash"></div>${ttl}${card}<div class="bQ">${q}</div>${cta}</div>`;
+}
+
+/* ================= VARIANT C ================= */
+const CITEMS=[
+  {id:'acct', t:'Account created', cr:true},
+  {id:'sport', t:'Sport', cr:true},
+  {id:'court', t:'Home court', cr:true},
+  {id:'when', t:'Say when you’re coming', s:'Shows on Ellis’s Week', tm:'5 sec'},
+  {id:'handle', t:'Confirm your handle', s:HANDLE, tm:'2 sec'},
+  {id:'auto', t:'Auto check-in', s:'Check in when you walk up', tm:'5 sec'},
+  {id:'alerts', t:'Court alerts', s:'When a run forms', tm:'3 sec'}
+];
+function cDone(id){ return id==='acct'||id==='sport'||id==='court' || (id==='when'&&S.when) || (id==='handle'&&S.handle) || (id==='auto'&&S.auto!==null) || (id==='alerts'&&S.alerts!==null); }
+function renderC(){
+  const c=court();
+  if(step===0){
+    return `<div class="app"><div class="flash"></div>
+      <div class="cIntroTop"><span class="tt" style="display:flex;gap:6px;align-items:center"><span class="seg on" style="width:26px;flex:none"><i></i></span><span class="seg" style="width:26px;flex:none"><i></i></span>&nbsp;2 taps to your court</span></div>
+      <div class="courtArt" style="top:70px;left:10px;opacity:.55">${courtTrace(300,206,.7)}</div>
+      <div class="appPad" style="padding-top:150px;position:relative">
+        <div class="ey">Account created</div>
+        <h2 class="h-title" style="margin-top:8px">What do you<br>play<span class="dot">?</span></h2>
+        <p class="h-sub">Then pick your court, and you’re in.</p>
+        ${opts(SPORTS,'sport',S.sport)}
+      </div></div>`;
+  }
+  if(step===1){
+    return `<div class="app"><div class="flash"></div>
+      <div class="cIntroTop"><button class="back" data-act="back" aria-label="Back" style="margin-left:-8px">${ic('back',20)}</button><span class="tt" style="display:flex;gap:6px;align-items:center"><span class="seg on" style="width:26px;flex:none"><i></i></span><span class="seg next" style="width:26px;flex:none"><i></i></span>&nbsp;last tap before you’re in</span></div>
+      <div class="appPad" style="padding-top:10px;overflow:auto;flex:1;min-height:0">
+        <h2 class="h-title">Pick your court<span class="dot">.</span></h2>
+        <p class="h-sub">Tap it and you’re there.</p>
+        ${mapBlock()}
+      </div></div>`;
+  }
+  // Home with checklist
+  const doneN = CITEMS.filter(x=>cDone(x.id)).length;
+  const left = 7-doneN;
+  const allDone = left===0;
+  const nextOpen = S.open || (CITEMS.find(x=>!cDone(x.id))||{}).id;
+  const head = allDone ? 'Ellis is lit' : left===1 ? 'Last light' : left<=2 ? `${left} left to light up ${c.short.charAt(0)+c.short.slice(1).toLowerCase()}` : `Light up ${c.short.charAt(0)+c.short.slice(1).toLowerCase()} · ${doneN} of 7`;
+  const sub = allDone ? 'All set. See you on the court.' : left<=2 ? `About ${left*4} seconds` : 'About 15 seconds. Skip anything.';
+  const body = (id)=>{
+    if(id==='when') return `<div class="cbody"><div class="mini">${WHEN.map(w=>`<button class="chipbtn ${S.when===w.v?'sel':''}" data-set="when" data-val="${w.v}">${w.v}</button>`).join('')}</div></div>`;
+    if(id==='handle') return `<div class="cbody"><div class="row2"><button class="btn white" data-set="handle" data-val="${HANDLE}">Keep ${HANDLE}</button><button class="btn ghost">Edit</button></div></div>`;
+    if(id==='auto') return `<div class="cbody"><p style="font-size:12px;color:var(--text-2)">Locals see a count, not your location. Used only near ${c.name}.</p><div class="row2"><button class="btn" data-set="auto" data-val="1">Turn on</button><button class="btn ghost" data-set="auto" data-val="0">Not now</button></div></div>`;
+    if(id==='alerts') return `<div class="cbody"><p style="font-size:12px;color:var(--text-2)">One alert when a run forms. One a day at most.</p><div class="row2"><button class="btn" data-set="alerts" data-val="1">Turn on</button><button class="btn ghost" data-set="alerts" data-val="0">Not now</button></div></div>`;
+    return '';
+  };
+  const list = CITEMS.map(x=>{
+    const d=cDone(x.id), open=!d && nextOpen===x.id && !allDone;
+    let label = x.t;
+    if(x.id==='sport') label=`Sport · ${S.sport||'Basketball'}`;
+    if(x.id==='court') label=`Home court · ${c.name}`;
+    if(d && x.id==='when') label=`Coming ${S.when.toLowerCase()}`;
+    if(d && x.id==='auto') label=`Auto check-in · ${S.auto?'on':'off'}`;
+    if(d && x.id==='alerts') label=`Court alerts · ${S.alerts?'on':'off'}`;
+    return `<li class="citem ${x.cr?'cr':''} ${d&&!x.cr?'dn':''} ${open?'open':''}"><button data-open="${x.id}"><span class="cbox">${d?ic('check',12,3):''}</span><span class="ct">${label}${!d&&x.s?`<small>${x.s}</small>`:''}</span><span class="tm">${d?'':x.tm||''}</span></button>${open?body(x.id):''}</li>`;
+  }).join('');
+  const minibar = CITEMS.map((x,i)=>`<i class="${cDone(x.id)?(x.cr?'cr':'on'):''}"></i>`).join('');
+  return `<div class="app"><div class="flash"></div>
+    <div class="home">
+      <div class="hhead">${logo}<b>Home</b><span class="bell">${ic('bell',20)}</span></div>
+      <div class="hero">
+        ${lampsRow(doneN,7)}
+        <div class="courtArt" style="top:26px;left:-4px;opacity:${.35+doneN*.09}">${courtTrace(310,190,1)}</div>
+        <div class="meta"><div><div class="nm">${c.name}</div><div class="sub">Your local · ${c.d} · Basketball</div></div>
+          <div class="strip"><div><b class="live">${c.on}</b><span>On court</span></div><div><b>${S.when==='Tonight'?5:4}</b><span>Coming</span></div><div><b>${c.nxt}</b><span>Next run</span></div></div></div>
+      </div>
+      <div class="ghostRows"><div class="gr"><span class="av">MT</span>MARCUS_T checked in · 12m</div><div class="gr"><span class="av">DR</span>DEE.RUNS is coming at 7</div></div>
+      <div class="toast ${allDone?'show':''}">${ic('check',14,3)}<span>${c.name} is lit. See you at ${c.nxt}.</span></div>
+      <div class="csheet ${S.sheetMin||allDone?'min':''}">
+        <div class="grab" data-act="sheet" role="button" aria-label="Minimise checklist" tabindex="0"></div>
+        <div class="shead"><div class="tt"><b>${head}</b><span>${sub}</span></div></div>
+        <div class="minibar">${minibar}</div>
+        <ul class="clist">${list}</ul>
+      </div>
+    </div></div>`;
+}
+
+/* ---------- render & events ---------- */
+function render(){
+  autofill(step);
+  const html = V==='a'?renderA():V==='b'?renderB():renderC();
+  screen.innerHTML = status + html + '<span class="ex">EXAMPLE DATA</span>';
+  // C: map step index→note index (home reached at step 2; later notes driven by completion)
+  notes();
+}
+function cNoteIndex(){
+  if(step<2) return step;
+  const extra = ['when','handle','auto','alerts'].filter(id=>cDone(id)).length;
+  return Math.min(6, 2+extra);
+}
+function notes(){
+  const v=VARIANTS[V];
+  $('vKey').textContent=v.key; $('vName').textContent=v.name; $('vPitch').textContent=v.pitch; $('vPattern').innerHTML=v.pattern;
+  const ni = V==='c'?cNoteIndex():step;
+  const s=v.steps[ni];
+  $('nTitle').textContent=s.t;
+  $('nPct').innerHTML=`${v.perceived[ni]}%<small>feels done</small>`;
+  $('nTags').innerHTML=s.tags.map((t,i)=>`<span class="tag ${i===0?'t1':''}">${t}</span>`).join('');
+  $('nBody').textContent=s.body;
+  $('nCopy').innerHTML='Copy: '+s.copy;
+  $('count').textContent=`${ni+1} / ${N}`;
+  const cred = `<li class="cred" tabindex="-1"><span class="i">00</span><span class="t">Installed + account (credited)</span><span class="f">0 taps</span></li>`;
+  $('steps').innerHTML = cred + v.steps.map((x,i)=>`<li class="${i===ni?'cur':''}" data-jump="${i}" tabindex="0"><span class="i">${String(i+1).padStart(2,'0')}</span><span class="t">${x.t}</span><span class="f">${x.f}</span></li>`).join('');
+  chart(v.perceived, ni);
+  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected', t.dataset.v===V));
+}
+function chart(p, cur){
+  const W=560,H=200,L=40,R=16,T=14,B=30;
+  const n=p.length, x=i=>L+(W-L-R)*(i/(n-1)), y=v=>T+(H-T-B)*(1-v/100);
+  const tx=i=>L+(W-L-R)*(i/(TODAY.length-1));
+  let g='';
+  [0,25,50,75,100].forEach(v=>{ g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(242,242,246,.07)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" fill="#8A8A96" font-size="11" font-family="JetBrains Mono,monospace">${v}%</text>`; });
+  for(let i=0;i<n;i++) g+=`<text x="${x(i)}" y="${H-10}" text-anchor="middle" fill="#8A8A96" font-size="11" font-family="JetBrains Mono,monospace">${i+1}</text>`;
+  g+=`<polyline points="${TODAY.map((v,i)=>`${tx(i)},${y(v)}`).join(' ')}" fill="none" stroke="#8A8A96" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+  const area = `${x(0)},${y(0)} ` + p.map((v,i)=>`${x(i)},${y(v)}`).join(' ') + ` ${x(n-1)},${y(0)}`;
+  g+=`<polygon points="${area}" fill="rgba(252,76,2,.10)"/>`;
+  g+=`<polyline points="${p.map((v,i)=>`${x(i)},${y(v)}`).join(' ')}" fill="none" stroke="#FC4C02" stroke-width="2.5" stroke-linejoin="round"/>`;
+  p.forEach((v,i)=>{ g+=`<circle cx="${x(i)}" cy="${y(v)}" r="${i===cur?6:3}" fill="${i===cur?'#FC4C02':'#0D0D10'}" stroke="#FC4C02" stroke-width="2"/>`; });
+  g+=`<text x="${x(cur)}" y="${y(p[cur])-12}" text-anchor="middle" fill="#F2F2F6" font-size="12" font-weight="600" font-family="Inter,sans-serif">${p[cur]}%</text>`;
+  g+=`<text x="${tx(0)+6}" y="${y(0)-6}" fill="#8A8A96" font-size="10.5" font-family="Inter,sans-serif">today starts at 0</text>`;
+  $('chart').innerHTML=g;
+}
+
+screen.addEventListener('click', e=>{
+  const b=e.target.closest('[data-set],[data-act],[data-open]'); if(!b) return;
+  if(b.dataset.act==='back'){ go(step-1); return; }
+  if(b.dataset.act==='restart'){ fresh(); go(0); return; }
+  if(b.dataset.act==='sheet'){ S.sheetMin=!S.sheetMin; render(); return; }
+  if(b.dataset.open){ if(!cDone(b.dataset.open)){ S.open=b.dataset.open; S.sheetMin=false; render(); } return; }
+  const k=b.dataset.set, val=b.dataset.val;
+  if(k==='auto'||k==='alerts') S[k]= val==='1'; else S[k]=val;
+  if(V==='c' && step>=2){
+    S.open=null; flash();
+    const doneN=CITEMS.filter(x=>cDone(x.id)).length;
+    step = Math.min(6, 2 + ['when','handle','auto','alerts'].filter(id=>cDone(id)).length);
+    render(); return;
+  }
+  render(); advance(k==='court'||k==='sport'||k==='when'?380:260);
+});
+screen.addEventListener('keydown', e=>{ if(e.key==='Enter' && e.target.dataset.act==='sheet'){ S.sheetMin=!S.sheetMin; render(); }});
+$('steps').addEventListener('click', e=>{ const li=e.target.closest('[data-jump]'); if(!li) return; jump(+li.dataset.jump); });
+$('steps').addEventListener('keydown', e=>{ if(e.key==='Enter'){ const li=e.target.closest('[data-jump]'); if(li) jump(+li.dataset.jump); }});
+function jump(i){
+  if(V==='c'){
+    fresh(); const order=['when','handle','auto','alerts'];
+    if(i>=2){ autofill(2); order.slice(0,i-2).forEach(id=>autofill(order.indexOf(id)+3)); }
+    step = i>=2?Math.min(i,6):i; if(i>=2) step=Math.max(2,step);
+    // set C-specific completion
+    S.when = i>2?'Tonight':null; S.handle=i>3?HANDLE:null; S.auto=i>4?true:null; S.alerts=i>5?true:null;
+    if(i>=2){ S.sport='Basketball'; S.court='ellis'; }
+    step = i<2?i:Math.max(2, i); render(); return;
+  }
+  // rewind state beyond target so slots show correctly
+  const keys=['sport','court','when','handle','auto','alerts'];
+  keys.forEach((k,ix)=>{ if(ix>=i) S[k]=null; });
+  if(S.auto===undefined) S.auto=null;
+  go(i);
+}
+$('prev').onclick=()=>{ const ni=V==='c'?cNoteIndex():step; jump(Math.max(0,ni-1)); };
+$('next').onclick=()=>{ const ni=V==='c'?cNoteIndex():step; jump(Math.min(N-1,ni+1)); };
+$('reset').onclick=()=>{ fresh(); go(0); };
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{ V=t.dataset.v; fresh(); step=0; try{localStorage.setItem('lc-ob-v',V);}catch(_){} render(); });
+try{ const sv=localStorage.getItem('lc-ob-v'); if(sv&&VARIANTS[sv]) V=sv; }catch(_){}
+render();
+})();
+</script>
+
+</body></html>

@@ -1,0 +1,754 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found]){display:none!important}</style></head><body>
+<title>LocalCheck Style Guide</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+  :root{
+    --bg:#FAFAF8;
+    --surface:#FFFFFF;
+    --surface-2:#F3F2EF;
+    --text:#17181A;
+    --text-muted:#6B6D72;
+    --border:#E6E5E2;
+    --accent:#FC4C02;
+    --accent-ink:#FFFFFF;
+    --shadow: 0 1px 2px rgba(20,20,20,.04), 0 8px 24px rgba(20,20,20,.05);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0D0D10;
+      --surface:#18181C;
+      --surface-2:#1F1F24;
+      --text:#ECECEE;
+      --text-muted:#9A9AAA;
+      --border:#2A2A30;
+      --accent:#FC4C02;
+      --accent-ink:#FFFFFF;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0D0D10;
+    --surface:#18181C;
+    --surface-2:#1F1F24;
+    --text:#ECECEE;
+    --text-muted:#9A9AAA;
+    --border:#2A2A30;
+    --accent:#FC4C02;
+    --accent-ink:#FFFFFF;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{ font-family:'IBM Plex Mono', ui-monospace, monospace; }
+
+  a{ color:var(--accent); }
+
+  .wrap{
+    max-width:760px;
+    margin:0 auto;
+    padding:0 24px 96px;
+  }
+
+  /* ---- Masthead ---- */
+  .masthead{
+    position:relative;
+    overflow:hidden;
+    background:var(--surface);
+    border-bottom:1px solid var(--border);
+    padding:56px 24px 40px;
+    margin-bottom:8px;
+  }
+  .masthead::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background-image:
+      repeating-linear-gradient(90deg, var(--accent) 0 2px, transparent 2px 120px),
+      repeating-linear-gradient(0deg, var(--accent) 0 2px, transparent 2px 120px);
+    opacity:.05;
+    pointer-events:none;
+  }
+  .masthead-inner{
+    position:relative;
+    max-width:760px;
+    margin:0 auto;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--accent);
+    font-weight:500;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:18px;
+  }
+  .eyebrow .rule{ height:1px; flex:1; background:var(--accent); opacity:.35; }
+
+  .brand-row{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    margin-bottom:14px;
+  }
+  .mark{
+    width:48px; height:48px;
+    border-radius:9px;
+    background:#0D0D10;
+    display:flex; align-items:center; justify-content:center;
+    flex:none;
+    box-shadow:var(--shadow);
+  }
+  .mark img{ width:28px; height:28px; }
+
+  h1.wordmark{
+    font-family:'Oswald', sans-serif;
+    font-weight:600;
+    font-size:clamp(40px, 8vw, 56px);
+    letter-spacing:-.01em;
+    text-transform:uppercase;
+    margin:0;
+    line-height:1;
+    text-wrap:balance;
+  }
+  .url-line{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:14px;
+    color:var(--text-muted);
+    margin:0 0 22px;
+  }
+  .url-line a{ color:inherit; text-decoration-color:var(--border); }
+
+  .meta-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  .chip{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    letter-spacing:.03em;
+    padding:6px 11px;
+    border-radius:999px;
+    border:1px solid var(--border);
+    background:var(--surface-2);
+    color:var(--text-muted);
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+  }
+  .chip b{ color:var(--text); font-weight:500; }
+  .chip.accent{
+    border-color:transparent;
+    background:color-mix(in srgb, var(--accent) 14%, transparent);
+    color:var(--accent);
+  }
+  .chip .dot{ width:6px; height:6px; border-radius:50%; background:currentColor; }
+
+  /* ---- Sections ---- */
+  section{ padding:44px 0; border-bottom:1px solid var(--border); }
+  section:last-of-type{ border-bottom:none; }
+
+  .section-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:16px;
+    margin-bottom:24px;
+  }
+  h2{
+    font-family:'Oswald', sans-serif;
+    font-weight:500;
+    font-size:13px;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--text-muted);
+    margin:0;
+  }
+  .confidence{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    color:var(--text-muted);
+    display:flex;
+    align-items:center;
+    gap:8px;
+    white-space:nowrap;
+  }
+  .confidence-bar{
+    width:44px; height:4px;
+    border-radius:2px;
+    background:var(--border);
+    overflow:hidden;
+  }
+  .confidence-bar span{
+    display:block; height:100%;
+    background:var(--accent);
+  }
+
+  /* ---- Colors ---- */
+  .swatches{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(108px,1fr));
+    gap:14px;
+  }
+  .swatch{
+    border-radius:9px;
+    overflow:hidden;
+    border:1px solid var(--border);
+    background:var(--surface);
+    box-shadow:var(--shadow);
+  }
+  .swatch-fill{
+    height:76px;
+    position:relative;
+  }
+  .swatch-fill.outline::after{
+    content:"";
+    position:absolute; inset:0;
+    border:1px solid var(--border);
+  }
+  .swatch-label{ padding:9px 11px 11px; }
+  .swatch-role{
+    font-size:12px;
+    font-weight:500;
+    text-transform:capitalize;
+  }
+  .swatch-hex{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--text-muted);
+    margin-top:2px;
+  }
+
+  /* ---- Typography ---- */
+  .type-row{
+    display:flex;
+    align-items:baseline;
+    gap:18px;
+    padding:14px 0;
+    border-top:1px solid var(--border);
+  }
+  .type-row:first-child{ border-top:none; padding-top:0; }
+  .type-scale-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--text-muted);
+    width:74px;
+    flex:none;
+  }
+  .type-bar{
+    height:20px;
+    background:color-mix(in srgb, var(--accent) 16%, transparent);
+    border-radius:3px;
+    flex:none;
+  }
+  .type-sample{
+    font-family:'Oswald', sans-serif;
+    font-weight:500;
+    color:var(--text);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .font-pair{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+    margin-top:28px;
+  }
+  .font-card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:9px;
+    padding:20px;
+    box-shadow:var(--shadow);
+  }
+  .font-card .role{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--text-muted);
+    margin-bottom:10px;
+  }
+  .font-card .sample-heading{
+    font-family:'Oswald', sans-serif;
+    font-size:30px;
+    font-weight:600;
+    text-transform:uppercase;
+    margin:0 0 6px;
+    line-height:1.05;
+  }
+  .font-card .sample-body{
+    font-family:'Inter', sans-serif;
+    font-size:16px;
+    margin:0 0 10px;
+  }
+  .font-card .stack{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--text-muted);
+  }
+
+  /* ---- Components ---- */
+  .btn-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:14px;
+    align-items:center;
+  }
+  .btn-demo{
+    font-family:'Inter', sans-serif;
+    font-size:14.5px;
+    font-weight:500;
+    padding:12px 22px;
+    border:none;
+    cursor:default;
+  }
+  .btn-caption{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--text-muted);
+    margin-top:8px;
+  }
+  .btn-block{ display:flex; flex-direction:column; align-items:flex-start; }
+
+  /* ---- Facts / spacing ---- */
+  .fact-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(150px,1fr));
+    gap:1px;
+    background:var(--border);
+    border:1px solid var(--border);
+    border-radius:9px;
+    overflow:hidden;
+  }
+  .fact{
+    background:var(--surface);
+    padding:18px 18px 16px;
+  }
+  .fact-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--text-muted);
+    margin-bottom:8px;
+  }
+  .fact-value{
+    font-family:'Oswald', sans-serif;
+    font-size:22px;
+    font-weight:500;
+  }
+  .radius-demo{
+    width:38px; height:38px;
+    background:var(--accent);
+    margin-top:10px;
+  }
+  .unit-demo{
+    display:flex;
+    gap:4px;
+    margin-top:12px;
+  }
+  .unit-demo span{
+    width:4px; height:16px;
+    background:var(--accent);
+    opacity:.5;
+  }
+  .unit-demo span:nth-child(4n){ opacity:1; }
+
+  /* ---- Personality ---- */
+  .tag-row{ display:flex; flex-wrap:wrap; gap:10px; }
+  .tag{
+    font-size:13px;
+    padding:8px 14px;
+    border-radius:9px;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+  }
+  .tag b{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    text-transform:uppercase;
+    color:var(--text-muted);
+    font-weight:500;
+    display:block;
+    margin-bottom:3px;
+    letter-spacing:.05em;
+  }
+
+  /* ---- Logo ---- */
+  .logo-strip{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#0D0D10;
+    border-radius:9px;
+    padding:36px 24px;
+  }
+  .logo-strip img{ max-height:52px; width:auto; }
+
+  /* ---- Appendix ---- */
+  details{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:9px;
+    padding:16px 18px;
+  }
+  summary{
+    cursor:pointer;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    color:var(--text-muted);
+    letter-spacing:.02em;
+  }
+  pre{
+    margin:16px 0 4px;
+    padding:16px;
+    background:var(--surface-2);
+    border-radius:7px;
+    overflow-x:auto;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    line-height:1.6;
+    color:var(--text);
+  }
+
+  footer{
+    padding:36px 0 0;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    color:var(--text-muted);
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+
+  @media (max-width:520px){
+    .font-pair{ grid-template-columns:1fr; }
+    .masthead{ padding:40px 20px 32px; }
+  }
+</style>
+
+<div class="masthead">
+  <div class="masthead-inner">
+    <div class="eyebrow">Brand extraction report<span class="rule"></span>firecrawl branding format</div>
+    <div class="brand-row">
+      <div class="mark"><img src="logo-mark.svg" alt="LocalCheck mark" /></div>
+      <h1 class="wordmark">LocalCheck</h1>
+    </div>
+    <p class="url-line"><a href="https://localchecksports.com" target="_blank" rel="noopener">localchecksports.com</a></p>
+    <div class="meta-row">
+      <span class="chip accent"><span class="dot"></span>dark theme</span>
+      <span class="chip">tone <b>modern</b></span>
+      <span class="chip">audience <b>sports enthusiasts</b></span>
+      <span class="chip">overall confidence <b>92.5%</b></span>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <section>
+    <div class="section-head">
+      <h2>Logo</h2>
+    </div>
+    <div class="logo-strip">
+      <img src="wordmark.png" alt="LocalCheck wordmark" />
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>Color palette</h2>
+      <span class="confidence">confidence 90%<span class="confidence-bar"><span style="width:90%"></span></span></span>
+    </div>
+    <div class="swatches">
+      <div class="swatch">
+        <div class="swatch-fill" style="background:#FC4C02"></div>
+        <div class="swatch-label"><div class="swatch-role">Primary</div><div class="swatch-hex">#FC4C02</div></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-fill" style="background:#868695"></div>
+        <div class="swatch-label"><div class="swatch-role">Secondary</div><div class="swatch-hex">#868695</div></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-fill" style="background:#FC4C02"></div>
+        <div class="swatch-label"><div class="swatch-role">Accent</div><div class="swatch-hex">#FC4C02</div></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-fill" style="background:#0D0D10"></div>
+        <div class="swatch-label"><div class="swatch-role">Background</div><div class="swatch-hex">#0D0D10</div></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-fill" style="background:#0D0D10"></div>
+        <div class="swatch-label"><div class="swatch-role">Text primary</div><div class="swatch-hex">#0D0D10</div></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-fill" style="background:#9A9AAA"></div>
+        <div class="swatch-label"><div class="swatch-role">Link</div><div class="swatch-hex">#9A9AAA</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>Typography</h2>
+    </div>
+
+    <div class="type-row">
+      <span class="type-scale-label">H1 · 164px</span>
+      <span class="type-bar" style="width:164px"></span>
+      <span class="type-sample" style="font-size:26px">LocalCheck</span>
+    </div>
+    <div class="type-row">
+      <span class="type-scale-label">H2 · 100px</span>
+      <span class="type-bar" style="width:100px"></span>
+      <span class="type-sample" style="font-size:19px; font-weight:400">Explore 57 courts</span>
+    </div>
+    <div class="type-row">
+      <span class="type-scale-label">Body · 19px</span>
+      <span class="type-bar" style="width:19px"></span>
+      <span class="type-sample" style="font-family:'Inter',sans-serif; font-size:15px; font-weight:400">Explore competition</span>
+    </div>
+
+    <div class="font-pair">
+      <div class="font-card">
+        <div class="role">Heading — Oswald</div>
+        <p class="sample-heading">Aa Bb Cc</p>
+        <p class="sample-body" style="font-family:'Oswald',sans-serif; font-size:14px; color:var(--text-muted)">0123456789</p>
+        <div class="stack">Inter, Arial, sans-serif</div>
+      </div>
+      <div class="font-card">
+        <div class="role">Body — Inter</div>
+        <p class="sample-heading" style="font-family:'Inter',sans-serif; text-transform:none; font-weight:500; font-size:26px">Aa Bb Cc</p>
+        <p class="sample-body" style="color:var(--text-muted)">0123456789</p>
+        <div class="stack">Inter, Arial, sans-serif</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>Buttons</h2>
+      <span class="confidence">confidence 95%<span class="confidence-bar"><span style="width:95%"></span></span></span>
+    </div>
+    <div class="btn-row">
+      <div class="btn-block">
+        <button class="btn-demo" style="background:#FC4C02; color:#FFFFFF; border-radius:4px;">Explore 57 courts</button>
+        <span class="btn-caption">primary · #FC4C02 on #FFFFFF · radius 4px</span>
+      </div>
+      <div class="btn-block">
+        <button class="btn-demo" style="background:#0D0D10; color:#EDEDF1; border-radius:0px; border:1px solid var(--border);">Explore competition</button>
+        <span class="btn-caption">secondary · #0D0D10 on #EDEDF1 · radius 0px</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>Spacing &amp; theme</h2>
+    </div>
+    <div class="fact-grid">
+      <div class="fact">
+        <div class="fact-label">Base unit</div>
+        <div class="fact-value">4px</div>
+        <div class="unit-demo"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      </div>
+      <div class="fact">
+        <div class="fact-label">Border radius</div>
+        <div class="fact-value">9px</div>
+        <div class="radius-demo" style="border-radius:9px"></div>
+      </div>
+      <div class="fact">
+        <div class="fact-label">Color scheme</div>
+        <div class="fact-value" style="text-transform:capitalize">Dark</div>
+      </div>
+      <div class="fact">
+        <div class="fact-label">Design system</div>
+        <div class="fact-value" style="font-size:16px; text-transform:capitalize">Custom</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>Brand personality</h2>
+    </div>
+    <div class="tag-row">
+      <div class="tag"><b>Tone</b>Modern</div>
+      <div class="tag"><b>Energy</b>Medium</div>
+      <div class="tag"><b>Target audience</b>Sports enthusiasts</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>Raw extraction data</h2>
+    </div>
+    <details>
+      <summary>brand-data.json — full BrandingProfile payload</summary>
+      <pre id="raw-json"></pre>
+    </details>
+  </section>
+
+  <footer>
+    <span>generated via Firecrawl <span class="mono">/scrape</span> · <span class="mono">formats: ["branding"]</span></span>
+    <span id="gen-date"></span>
+  </footer>
+</div>
+
+<script>
+  document.getElementById('gen-date').textContent = new Date().toISOString().slice(0,10);
+  const raw = {
+  "colorScheme": "dark",
+  "fonts": [
+    {
+      "family": "Inter",
+      "role": "body"
+    },
+    {
+      "family": "Oswald",
+      "role": "heading"
+    }
+  ],
+  "colors": {
+    "primary": "#FC4C02",
+    "secondary": "#868695",
+    "accent": "#FC4C02",
+    "background": "#0D0D10",
+    "textPrimary": "#0D0D10",
+    "link": "#9A9AAA"
+  },
+  "typography": {
+    "fontFamilies": {
+      "primary": "Inter",
+      "heading": "Oswald"
+    },
+    "fontStacks": {
+      "heading": [
+        "Inter",
+        "Arial",
+        "sans-serif"
+      ],
+      "body": [
+        "Inter",
+        "Arial",
+        "sans-serif"
+      ],
+      "paragraph": [
+        "Inter",
+        "Arial",
+        "sans-serif"
+      ]
+    },
+    "fontSizes": {
+      "h1": "164px",
+      "h2": "100px",
+      "body": "19px"
+    }
+  },
+  "spacing": {
+    "baseUnit": 4,
+    "borderRadius": "9px"
+  },
+  "components": {
+    "buttonPrimary": {
+      "background": "#FC4C02",
+      "textColor": "#FFFFFF",
+      "borderRadius": "4px",
+      "borderRadiusCorners": {
+        "topLeft": "4px",
+        "topRight": "4px",
+        "bottomRight": "4px",
+        "bottomLeft": "4px"
+      },
+      "shadow": "none"
+    },
+    "buttonSecondary": {
+      "background": "#0D0D10",
+      "textColor": "#EDEDF1",
+      "borderRadius": "0px",
+      "borderRadiusCorners": {
+        "topLeft": "0px",
+        "topRight": "0px",
+        "bottomRight": "0px",
+        "bottomLeft": "0px"
+      },
+      "shadow": "none"
+    }
+  },
+  "images": {
+    "logo": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2234%22%20height%3D%2234%22%20fill%3D%22currentColor%22%20viewBox%3D%220%200%20256%20256%22%20data-fc-idx%3D%220%22%3E%3Cpath%20d%3D%22M216%2C48V88a8%2C8%2C0%2C0%2C1-16%2C0V56H168a8%2C8%2C0%2C0%2C1%2C0-16h40A8%2C8%2C0%2C0%2C1%2C216%2C48ZM88%2C200H56V168a8%2C8%2C0%2C0%2C0-16%2C0v40a8%2C8%2C0%2C0%2C0%2C8%2C8H88a8%2C8%2C0%2C0%2C0%2C0-16Zm120-40a8%2C8%2C0%2C0%2C0-8%2C8v32H168a8%2C8%2C0%2C0%2C0%2C0%2C16h40a8%2C8%2C0%2C0%2C0%2C8-8V168A8%2C8%2C0%2C0%2C0%2C208%2C160ZM88%2C40H48a8%2C8%2C0%2C0%2C0-8%2C8V88a8%2C8%2C0%2C0%2C0%2C16%2C0V56H88a8%2C8%2C0%2C0%2C0%2C0-16Z%22%20style%3D%22fill%3A%20rgb(242%2C%20242%2C%20246)%20!important%3B%22%2F%3E%3C%2Fsvg%3E",
+    "favicon": "https://localchecksports.com/favicon.png",
+    "ogImage": "https://localchecksports.com/localcheck-logo-final-preview.png",
+    "logoHref": "#top"
+  },
+  "__llm_logo_reasoning": {
+    "selectedIndex": 0,
+    "reasoning": "Selected #0 because it is visible, located in the header, and links to the homepage, matching the brand 'LocalCheck'.",
+    "confidence": 0.9,
+    "source": "llm"
+  },
+  "__llm_button_reasoning": {
+    "primary": {
+      "index": 0,
+      "text": "Explore 57 courts",
+      "reasoning": "Button #0 uses the vibrant brand color #FC4C02 and has action-oriented text 'Explore 57 courts', making it the primary CTA."
+    },
+    "secondary": {
+      "index": 3,
+      "text": "Explore competition",
+      "reasoning": "Button #3 has a different background color (#0D0D10) and provides a secondary action 'Explore competition', suitable for a secondary CTA."
+    },
+    "confidence": 0.95
+  },
+  "personality": {
+    "tone": "modern",
+    "energy": "medium",
+    "targetAudience": "sports enthusiasts"
+  },
+  "designSystem": {
+    "framework": "custom",
+    "componentLibrary": ""
+  },
+  "confidence": {
+    "buttons": 0.95,
+    "colors": 0.9,
+    "overall": 0.925
+  },
+  "__llm_metadata": {
+    "logoSelection": {
+      "llmCalled": true,
+      "llmSucceeded": true,
+      "finalSource": "llm",
+      "rawLogoSelection": {
+        "selectedLogoIndex": 0,
+        "selectedLogoReasoning": "Selected #0 because it is visible, located in the header, and links to the homepage, matching the brand 'LocalCheck'.",
+        "confidence": 0.9
+      }
+    },
+    "buttonClassification": {
+      "llmCalled": true,
+      "llmSucceeded": true
+    }
+  },
+  "brandName": "LocalCheck",
+  "logo": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2234%22%20height%3D%2234%22%20fill%3D%22currentColor%22%20viewBox%3D%220%200%20256%20256%22%20data-fc-idx%3D%220%22%3E%3Cpath%20d%3D%22M216%2C48V88a8%2C8%2C0%2C0%2C1-16%2C0V56H168a8%2C8%2C0%2C0%2C1%2C0-16h40A8%2C8%2C0%2C0%2C1%2C216%2C48ZM88%2C200H56V168a8%2C8%2C0%2C0%2C0-16%2C0v40a8%2C8%2C0%2C0%2C0%2C8%2C8H88a8%2C8%2C0%2C0%2C0%2C0-16Zm120-40a8%2C8%2C0%2C0%2C0-8%2C8v32H168a8%2C8%2C0%2C0%2C0%2C0%2C16h40a8%2C8%2C0%2C0%2C0%2C8-8V168A8%2C8%2C0%2C0%2C0%2C208%2C160ZM88%2C40H48a8%2C8%2C0%2C0%2C0-8%2C8V88a8%2C8%2C0%2C0%2C0%2C16%2C0V56H88a8%2C8%2C0%2C0%2C0%2C0-16Z%22%20style%3D%22fill%3A%20rgb(242%2C%20242%2C%20246)%20!important%3B%22%2F%3E%3C%2Fsvg%3E"
+};
+  document.getElementById('raw-json').textContent = JSON.stringify(raw, null, 2);
+</script>
+
+</body></html>

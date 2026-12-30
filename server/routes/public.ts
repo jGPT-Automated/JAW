@@ -76,6 +76,7 @@ publicApi.get("/llms.txt", async (c) => {
     "## Read without a token",
     `- ${origin}/skills/index.json  skills, each a markdown file`,
     `- ${origin}/api/public/resources?kind=design  the owner's design references`,
+    `- ${origin}/design-files/index.json  mock designs and brand systems by project: screenshot + original source for each (page: ${origin}/designs)`,
     `- ${origin}/api/public/components?category=&q=  components from every library, by category`,
   ];
   return c.text(lines.join("\n"));

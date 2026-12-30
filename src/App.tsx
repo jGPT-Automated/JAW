@@ -1,4 +1,4 @@
-import { lazy } from "react";
+import { lazy, Suspense } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "next-themes";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
@@ -19,6 +19,7 @@ const Roadmap = lazy(() => import("./pages/Roadmap"));
 const Projects = lazy(() => import("./pages/Projects"));
 const Tasks = lazy(() => import("./pages/Tasks"));
 const Instructions = lazy(() => import("./pages/Instructions"));
+const Designs = lazy(() => import("./pages/Designs"));
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 15_000, refetchOnWindowFocus: false, retry: 1 } },
@@ -30,6 +31,15 @@ const App = () => (
       <TooltipProvider>
         <BrowserRouter>
           <Routes>
+            {/* Public: no sign-in, so other agents can read the design references. */}
+            <Route
+              path="/designs"
+              element={
+                <Suspense fallback={null}>
+                  <Designs />
+                </Suspense>
+              }
+            />
             <Route
               element={
                 <AuthGate>

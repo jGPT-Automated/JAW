@@ -18,12 +18,13 @@ See [FRAMEWORK.md](FRAMEWORK.md) for the repeatable core: which keys are needed 
 | `/instructions` | Your standing instructions for JAW, used in every conversation. JAW can edit them too, after reading the change back |
 | `/conversations` | Every call, read summary first: main points, decisions, follow-ups, then the full transcript (Kokonut synced transcript) |
 | `/rooms` | Message any agent with a webhook (the Hyperagent #JAWS room first). Replies posted back to `/api/agent/inbound` appear in the thread |
+| `/designs` | **Public, no sign-in.** Mock designs, prototypes and brand systems by project, each with a screenshot and its original source. Agents read `/design-files/index.json` |
 | `/roadmap` | LocalCheck's locked requests on a cult-ui kanban board, from `public/localcheck/data/decisions.json` |
 | `/github/:account` | Per account (GenJess, AgenticJess-Star, jGPT-Automated, Generative-Jesse): profile, contribution terrain, open pull requests with per-file review, recent activity, projects |
 | `/resources` | **Components**: every item from each component library, by category, with docs and install command; add a library by its registry URL. **Designs**: references added by link, upload, paste or agent. **Skills**: plain text agents fetch |
 | `/protocol`, `/manifesto` | Reference writing |
 
-Agents can fetch without signing in: `/skills/index.json`, `/skills/<name>.md`, `/api/public/resources?kind=design`, `/api/public/components?category=&q=`, `/api/public/component-libraries`.
+Agents can fetch without signing in: `/designs` and `/design-files/index.json`, `/skills/index.json`, `/skills/<name>.md`, `/api/public/resources?kind=design`, `/api/public/components?category=&q=`, `/api/public/component-libraries`.
 
 JAW's own voice agent (provider `internal`) reads its instructions and your current projects from `GET /api/agent/context` and runs the project and task tools through `POST /api/agent/tools/:name` (`list_projects`, `add_project`, `list_tasks`, `add_task`, `update_task`, `update_instructions`), the same code the Gemini voice uses.
 
